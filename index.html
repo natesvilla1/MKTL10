@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L10 Team Meeting OS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --glass-white: rgba(255,255,255,0.72);
+  --glass-mid: rgba(255,255,255,0.45);
+  --glass-low: rgba(255,255,255,0.18);
+  --glass-dark: rgba(30,32,40,0.82);
+  --border-light: rgba(255,255,255,0.55);
+  --border-dark: rgba(255,255,255,0.12);
+  --bg-base: #e8eaef;
+  --text-primary: #1a1c26;
+  --text-secondary: #5a5e72;
+  --text-muted: #9196aa;
+  --accent: #3d5af1;
+  --accent-soft: rgba(61,90,241,0.15);
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --shadow-glass: 0 8px 32px rgba(0,0,0,0.10), 0 1.5px 6px rgba(0,0,0,0.06);
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg-base); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(61,90,241,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 80%, rgba(100,200,255,0.08) 0%, transparent 60%),
+    linear-gradient(160deg, #dde2f0 0%, #e8eaef 45%, #d8dce8 100%);
+  z-index: 0;
+}
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%235a6080' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  z-index: 0;
+}
+.app-layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 262px; min-height: 100vh;
+  background: var(--glass-dark);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-right: 1px solid var(--border-dark);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto; z-index: 100; flex-shrink: 0;
+}
+.sidebar-brand { padding: 24px 20px 18px; border-bottom: 1px solid var(--border-dark); }
+.brand-switcher {
+  display: flex; background: rgba(255,255,255,0.07);
+  border-radius: var(--radius-sm); padding: 4px; margin-bottom: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+.brand-btn {
+  flex: 1; padding: 7px 8px; border-radius: 7px; border: none;
+  background: transparent; color: rgba(255,255,255,0.45);
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.brand-btn.active { background: rgba(255,255,255,0.14); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.brand-name { color: #fff; font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 2px; }
+.brand-subtitle { color: rgba(255,255,255,0.38); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.meeting-timer-block {
+  margin: 16px 14px;
+  background: rgba(61,90,241,0.18); border: 1px solid rgba(61,90,241,0.30);
+  border-radius: var(--radius-sm); padding: 12px 14px; text-align: center;
+}
+.timer-label { color: rgba(255,255,255,0.45); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+.timer-display { color: #fff; font-size: 26px; font-weight: 300; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+.timer-controls { display: flex; gap: 6px; margin-top: 8px; justify-content: center; }
+.timer-btn {
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.15);
+  color: #fff; padding: 5px 13px; border-radius: 6px;
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.timer-btn:hover { background: rgba(255,255,255,0.18); }
+.timer-btn.start { background: rgba(61,90,241,0.5); border-color: rgba(61,90,241,0.6); }
+.timer-btn.start:hover { background: rgba(61,90,241,0.7); }
+.sidebar-nav { flex: 1; padding: 6px 10px 14px; overflow-y: auto; }
+.nav-section-label {
+  color: rgba(255,255,255,0.28); font-size: 10px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase; padding: 10px 10px 5px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+  border-radius: 9px; color: rgba(255,255,255,0.55); font-size: 13px;
+  font-weight: 500; cursor: pointer; transition: all 0.18s; margin-bottom: 2px;
+  border: none; background: transparent; width: 100%; text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(61,90,241,0.22); color: #fff; border: 1px solid rgba(61,90,241,0.30); }
+.nav-item .nav-icon { width: 17px; height: 17px; opacity: 0.65; flex-shrink: 0; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-time {
+  margin-left: auto; font-size: 11px;
+  background: rgba(255,255,255,0.10); padding: 2px 7px;
+  border-radius: 20px; color: rgba(255,255,255,0.45);
+}
+.nav-item.active .nav-time { background: rgba(61,90,241,0.35); color: rgba(255,255,255,0.85); }
+.sidebar-footer { padding: 12px 14px; border-top: 1px solid var(--border-dark); }
+.meeting-date { color: rgba(255,255,255,0.35); font-size: 11px; text-align: center; font-weight: 500; }
+
+/* ===== MAIN ===== */
+.main-content { flex: 1; overflow-y: auto; padding: 30px 34px; min-width: 0; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+.page-title { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text-primary); margin-bottom: 4px; letter-spacing: -0.5px; }
+.page-subtitle { color: var(--text-secondary); font-size: 13px; }
+.header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ===== CARDS ===== */
+.glass-card {
+  background: var(--glass-white); backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  box-shadow: var(--shadow-glass); padding: 22px;
+}
+.glass-card-mid {
+  background: var(--glass-mid); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border-light);
+  border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 18px;
+}
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 19px; color: var(--text-primary); letter-spacing: -0.3px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 15px; border-radius: 9px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.18s; border: none; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 3px 12px rgba(61,90,241,0.30); }
+.btn-primary:hover { background: #2d47d9; transform: translateY(-1px); }
+.btn-ghost { background: var(--glass-mid); border: 1px solid var(--border-light); color: var(--text-secondary); backdrop-filter: blur(8px); }
+.btn-ghost:hover { background: var(--glass-white); color: var(--text-primary); }
+.btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+
+/* ===== FORMS ===== */
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(200,205,220,0.7); border-radius: 9px;
+  padding: 8px 13px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: var(--text-primary); outline: none; transition: all 0.18s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61,90,241,0.10);
+  background: rgba(255,255,255,0.88);
+}
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block; }
+
+/* ===== UTILS ===== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.sep { height: 1px; background: rgba(180,185,210,0.35); margin: 18px 0; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.5); }
+.avatar-sm { width: 26px; height: 26px; font-size: 10px; }
+.avatar-lg { width: 40px; height: 40px; font-size: 14px; }
+.page { display: none; }
+.page.active { display: block; animation: fadeSlideIn 0.28s ease; }
+@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.add-btn {
+  display: flex; align-items: center; gap: 5px; justify-content: center;
+  background: rgba(61,90,241,0.07); border: 1.5px dashed rgba(61,90,241,0.25);
+  color: var(--accent); padding: 8px 16px; border-radius: 9px;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif; width: 100%; margin-top: 8px;
+}
+.add-btn:hover { background: rgba(61,90,241,0.13); border-color: rgba(61,90,241,0.40); }
+.del-btn {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.15);
+  color: #ef4444; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s; flex-shrink: 0; font-size: 11px;
+}
+.del-btn:hover { background: rgba(239,68,68,0.15); }
+.tab-switcher { display: flex; background: rgba(200,205,220,0.25); border-radius: 10px; padding: 3px; gap: 3px; }
+.tab-btn {
+  padding: 6px 15px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.18s; border: none; background: transparent;
+  color: var(--text-secondary); font-family: 'DM Sans', sans-serif;
+}
+.tab-btn.active { background: #fff; color: var(--text-primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(150,155,180,0.35); border-radius: 3px; }
+
+/* ===== ATTENDANCE ===== */
+.attendance-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; }
+.attendance-card {
+  background: rgba(255,255,255,0.55); border: 2px solid rgba(200,205,220,0.5);
+  border-radius: var(--radius-sm); padding: 14px 10px; text-align: center;
+  cursor: pointer; transition: all 0.2s; user-select: none; position: relative;
+}
+.attendance-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+.attendance-card.present { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.07); }
+.attend-avatar {
+  width: 42px; height: 42px; border-radius: 50%; margin: 0 auto 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; color: #fff; border: 2px solid rgba(255,255,255,0.6);
+}
+.attend-name { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 1px; }
+.attend-role { font-size: 10px; color: var(--text-muted); }
+.attend-check {
+  position: absolute; top: 7px; right: 7px;
+  width: 17px; height: 17px; border-radius: 50%;
+  background: rgba(34,197,94,0.15); border: 1.5px solid rgba(34,197,94,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; color: var(--green); opacity: 0; transition: opacity 0.2s;
+}
+.attendance-card.present .attend-check { opacity: 1; background: var(--green); border-color: var(--green); color: #fff; }
+.attend-edit-btn {
+  position: absolute; top: 7px; left: 7px;
+  width: 17px; height: 17px; border-radius: 4px;
+  background: rgba(61,90,241,0.10); border: 1px solid rgba(61,90,241,0.2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 9px; color: var(--accent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.attendance-card:hover .attend-edit-btn { opacity: 1; }
+
+/* ===== MEMBER EDIT MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15,18,28,0.55); backdrop-filter: blur(4px);
+  z-index: 999; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-box {
+  background: var(--glass-white); backdrop-filter: blur(24px);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18); padding: 28px;
+  width: 420px; max-width: 94vw;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 20px; color: var(--text-primary); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.color-swatches { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 6px; }
+.color-swatch {
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  border: 2.5px solid transparent; transition: all 0.15s;
+}
+.color-swatch.selected { border-color: var(--text-primary); transform: scale(1.15); }
+
+/* ===== HEADLINES ===== */
+.headline-item {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50);
+  border-radius: var(--radius-sm); padding: 13px 15px; margin-bottom: 7px;
+  display: flex; align-items: flex-start; gap: 10px; transition: all 0.18s;
+}
+.headline-item:hover { background: rgba(255,255,255,0.72); }
+.hl-win { background: rgba(34,197,94,0.12); color: #16a34a; border: 1px solid rgba(34,197,94,0.20); padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.hl-concern { background: rgba(245,158,11,0.12); color: #b45309; border: 1px solid rgba(245,158,11,0.20); padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.hl-segue { background: rgba(61,90,241,0.10); color: var(--accent); border: 1px solid rgba(61,90,241,0.18); padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+
+/* ===== METRICS ===== */
+.ytd-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.ytd-stat {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50);
+  border-radius: var(--radius-sm); padding: 12px 15px; flex: 1; min-width: 120px;
+  transition: box-shadow 0.18s;
+}
+.ytd-stat:hover { box-shadow: var(--shadow-card); }
+.ytd-label { font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ytd-val { font-size: 18px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.ytd-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.metrics-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+.metrics-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.metrics-table th {
+  padding: 9px 11px; text-align: left; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-muted);
+  background: rgba(240,242,250,0.7); white-space: nowrap;
+  border-bottom: 1px solid rgba(200,205,220,0.5);
+}
+.metrics-table td { padding: 10px 11px; border-bottom: 1px solid rgba(200,205,220,0.25); color: var(--text-primary); white-space: nowrap; }
+.metrics-table tr:last-child td { border-bottom: none; }
+.metrics-table tr:hover td { background: rgba(255,255,255,0.35); }
+.metric-input {
+  width: 64px; background: rgba(255,255,255,0.6); border: 1px solid rgba(200,205,220,0.5);
+  border-radius: 6px; padding: 4px 6px; font-size: 12px; font-weight: 600;
+  text-align: center; font-family: 'DM Sans', sans-serif; outline: none; color: var(--text-primary);
+}
+.metric-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(61,90,241,0.10); }
+.metric-hit { background: rgba(34,197,94,0.15) !important; color: #16a34a !important; }
+.metric-miss { background: rgba(239,68,68,0.12) !important; color: #b91c1c !important; }
+.metric-name-input {
+  background: transparent; border: none; font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px; font-weight: 500; color: var(--text-primary); width: 180px; outline: none;
+}
+.metric-goal-input {
+  background: rgba(255,255,255,0.5); border: 1px solid rgba(200,205,220,0.4); border-radius: 6px;
+  padding: 3px 7px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  width: 70px; outline: none; font-family: 'DM Sans', sans-serif; text-align: center;
+}
+.metric-goal-input:focus { border-color: var(--accent); }
+.goal-cell { position: relative; }
+.vs-indicator {
+  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 3px;
+  display: inline-block;
+}
+
+/* ===== ROCKS (BloomGrowth style) ===== */
+.rock-block {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.5);
+  border-radius: var(--radius-sm); margin-bottom: 10px; overflow: hidden; transition: all 0.18s;
+}
+.rock-block:hover { background: rgba(255,255,255,0.70); }
+.rock-main-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; cursor: pointer;
+}
+.rock-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: rgba(61,90,241,0.10); border: 1px solid rgba(61,90,241,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.rock-title-row { flex: 1; }
+.rock-name-input {
+  background: transparent; border: none; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600; color: var(--text-primary); outline: none; width: 100%;
+}
+.rock-name-input::placeholder { color: var(--text-muted); font-weight: 400; }
+.rock-status-btn {
+  padding: 5px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
+  cursor: pointer; transition: all 0.18s; border: none; font-family: 'DM Sans', sans-serif;
+  white-space: nowrap; flex-shrink: 0;
+}
+.rock-on { background: rgba(34,197,94,0.13); color: #16a34a; border: 1.5px solid rgba(34,197,94,0.28) !important; }
+.rock-off { background: rgba(239,68,68,0.11); color: #b91c1c; border: 1.5px solid rgba(239,68,68,0.24) !important; }
+.rock-chevron {
+  width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 11px; transition: transform 0.22s; flex-shrink: 0;
+}
+.rock-chevron.open { transform: rotate(180deg); }
+
+/* Progress pills row */
+.rock-pills-row {
+  display: flex; gap: 4px; padding: 0 16px 12px 56px; flex-wrap: wrap; align-items: center;
+}
+.rock-pill {
+  width: 28px; height: 10px; border-radius: 20px; cursor: pointer;
+  transition: all 0.15s; border: 1.5px solid transparent;
+}
+.pill-done { background: var(--green); border-color: #16a34a; }
+.pill-late { background: var(--red); border-color: #b91c1c; }
+.pill-pending { background: rgba(200,205,220,0.5); border-color: rgba(180,185,210,0.7); }
+
+/* Milestones dropdown */
+.rock-milestones {
+  display: none; border-top: 1px solid rgba(200,205,220,0.35);
+  padding: 0; overflow: hidden;
+}
+.rock-milestones.open { display: block; }
+.milestone-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(200,205,220,0.20);
+  transition: background 0.15s;
+}
+.milestone-row:last-of-type { border-bottom: none; }
+.milestone-row:hover { background: rgba(255,255,255,0.4); }
+.milestone-checkbox {
+  width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; transition: all 0.15s; border: 2px solid;
+}
+.ms-done { background: var(--green); border-color: var(--green); color: #fff; }
+.ms-late { background: rgba(239,68,68,0.12); border-color: var(--red); color: var(--red); }
+.ms-pending { background: rgba(255,255,255,0.7); border-color: rgba(200,205,220,0.8); color: transparent; }
+.milestone-text-input {
+  flex: 1; background: transparent; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--text-primary); outline: none;
+}
+.milestone-text-input::placeholder { color: var(--text-muted); }
+.milestone-date-input {
+  background: rgba(255,255,255,0.5); border: 1px solid rgba(200,205,220,0.4);
+  border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); width: 120px; outline: none; font-family: 'DM Sans', sans-serif;
+}
+.milestone-date-input:focus { border-color: var(--accent); }
+.milestone-date-input.overdue { color: var(--red); border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.05); }
+.add-milestone-row {
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px;
+  background: rgba(61,90,241,0.03);
+}
+.add-milestone-input {
+  flex: 1; background: transparent; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--text-secondary); outline: none;
+}
+.add-milestone-input::placeholder { color: var(--text-muted); font-size: 12px; }
+
+/* ===== PRIORITIES ===== */
+.priority-item {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50);
+  border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 7px;
+  display: flex; gap: 10px; transition: all 0.18s;
+}
+.priority-item:hover { background: rgba(255,255,255,0.72); }
+.priority-num {
+  width: 22px; height: 22px; background: var(--accent); color: #fff;
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+.priority-title-input {
+  width: 100%; background: transparent; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 600;
+  color: var(--text-primary); outline: none; margin-bottom: 3px;
+}
+.priority-notes-input {
+  width: 100%; background: transparent; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  color: var(--text-secondary); outline: none; resize: none; min-height: 18px;
+}
+
+/* ===== ISSUES ===== */
+.issue-card {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50);
+  border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px; transition: all 0.18s;
+}
+.issue-card:hover { background: rgba(255,255,255,0.70); }
+.issue-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+.issue-title-input {
+  flex: 1; background: transparent; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+  color: var(--text-primary); outline: none;
+}
+
+/* ===== CORE VALUES ===== */
+.value-card {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50);
+  border-radius: var(--radius-sm); padding: 18px; margin-bottom: 12px; transition: all 0.2s;
+}
+.value-card:hover { background: rgba(255,255,255,0.72); box-shadow: var(--shadow-card); }
+.value-card.featured { border-color: rgba(61,90,241,0.28); background: rgba(61,90,241,0.04); }
+.value-name { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.value-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+.value-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #5b7fff); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 10px; }
+
+/* Multi-select member chips */
+.member-multi-select { display: flex; flex-direction: column; gap: 6px; }
+.member-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: rgba(255,255,255,0.5); border: 1px solid rgba(200,205,220,0.5); border-radius: 9px; min-height: 42px; cursor: pointer; }
+.member-chip {
+  display: flex; align-items: center; gap: 5px; padding: 4px 10px;
+  border-radius: 20px; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; user-select: none;
+  border: 1.5px solid transparent;
+}
+.member-chip.unselected { background: rgba(200,205,220,0.25); color: var(--text-secondary); border-color: rgba(200,205,220,0.4); }
+.member-chip.selected { color: #fff; }
+.member-chip .chip-x { font-size: 10px; opacity: 0.7; margin-left: 2px; }
+.chips-placeholder { font-size: 12px; color: var(--text-muted); align-self: center; padding: 2px 4px; }
+
+/* ===== RATINGS ===== */
+.rating-card { background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50); border-radius: var(--radius-sm); padding: 16px; text-align: center; }
+.rating-buttons { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.rating-btn {
+  width: 30px; height: 30px; border-radius: 7px;
+  border: 1.5px solid rgba(200,205,220,0.5);
+  background: rgba(255,255,255,0.6); font-size: 12px; font-weight: 700;
+  color: var(--text-secondary); cursor: pointer; transition: all 0.14s;
+  font-family: 'DM Sans', sans-serif;
+}
+.rating-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.rating-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rating-btn.high { background: rgba(34,197,94,0.10); border-color: rgba(34,197,94,0.30); color: #16a34a; }
+.rating-btn.high.selected { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ===== AGENDA ===== */
+.agenda-item {
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(200,205,220,0.50);
+  border-radius: var(--radius-sm); padding: 12px 15px;
+  display: flex; align-items: center; gap: 11px; margin-bottom: 7px; transition: all 0.18s;
+}
+.agenda-item:hover { background: rgba(255,255,255,0.72); }
+.agenda-num {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: rgba(255,255,255,0.7); border: 1px solid rgba(200,205,220,0.6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11.5px; font-weight: 700; color: var(--text-secondary); flex-shrink: 0;
+}
+.agenda-item-name-input {
+  flex: 1; background: transparent; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500;
+  color: var(--text-primary); outline: none;
+}
+.agenda-time-input {
+  width: 52px; background: rgba(255,255,255,0.6); border: 1px solid rgba(200,205,220,0.5);
+  border-radius: 6px; padding: 4px 6px; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); text-align: center;
+  font-family: 'DM Sans', sans-serif; outline: none;
+}
+
+/* ===== SAVE BAR ===== */
+.save-bar {
+  position: fixed; bottom: 0; left: 262px; right: 0;
+  background: var(--glass-dark); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-dark);
+  padding: 10px 24px; display: flex; align-items: center; gap: 12px;
+  z-index: 200;
+}
+.save-status { font-size: 12px; color: rgba(255,255,255,0.45); flex: 1; }
+.save-status.saved { color: rgba(34,197,94,0.8); }
+.save-status.unsaved { color: rgba(245,158,11,0.9); }
+
+/* ===== SECTION TIMER ===== */
+.section-timer-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 20px; padding: 4px 12px; font-size: 11.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums; white-space: nowrap; transition: all 0.3s;
+  background: rgba(200,205,220,0.3); border: 1px solid rgba(200,205,220,0.6);
+  color: var(--text-muted);
+}
+.section-timer-chip.running {
+  background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.35);
+  color: #16a34a; animation: timerPulse 2s ease-in-out infinite;
+}
+.section-timer-chip.warn {
+  background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.40);
+  color: #b45309; animation: timerPulse 1s ease-in-out infinite;
+}
+.section-timer-chip.over {
+  background: rgba(239,68,68,0.13); border-color: rgba(239,68,68,0.38);
+  color: #b91c1c; animation: timerBlink 0.8s ease-in-out infinite;
+}
+.section-timer-chip.done-good {
+  background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.30); color: #16a34a;
+}
+.section-timer-chip.done-warn {
+  background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.30); color: #b45309;
+}
+.section-timer-chip.done-over {
+  background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.28); color: #b91c1c;
+}
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+@keyframes timerBlink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 3px rgba(239,68,68,0.18); }
+}
+
+/* Efficiency tooltip inside nav */
+.nav-time-status {
+  margin-left: auto; font-size: 10.5px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+}
+.nav-time-ok   { background: rgba(34,197,94,0.18); color: #16a34a; }
+.nav-time-warn { background: rgba(245,158,11,0.18); color: #b45309; }
+.nav-time-over { background: rgba(239,68,68,0.18); color: #b91c1c; }
+.nav-time-idle { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.45); }
+
+/* ===== MOM MODAL ===== */
+.mom-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,12,22,0.65); backdrop-filter: blur(6px);
+  z-index: 999; align-items: flex-start; justify-content: center;
+  padding: 24px 16px; overflow-y: auto;
+}
+.mom-overlay.open { display: flex; animation: fadeIn 0.22s; }
+.mom-box {
+  background: #fff; border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.22);
+  width: 820px; max-width: 100%;
+  animation: slideUp 0.28s ease;
+  overflow: hidden;
+}
+.mom-header {
+  background: linear-gradient(135deg, #1a1c26 0%, #2d3461 100%);
+  padding: 28px 32px; color: #fff;
+}
+.mom-header-title { font-family: 'DM Serif Display', serif; font-size: 26px; margin-bottom: 4px; }
+.mom-header-sub { font-size: 12px; opacity: 0.55; letter-spacing: 0.5px; }
+.mom-header-meta { display: flex; gap: 20px; margin-top: 16px; flex-wrap: wrap; }
+.mom-meta-item { font-size: 12px; opacity: 0.7; }
+.mom-meta-item strong { color: #fff; opacity: 1; }
+.mom-body { padding: 28px 32px; }
+.mom-section { margin-bottom: 28px; }
+.mom-section-title {
+  font-family: 'DM Serif Display', serif; font-size: 17px; color: #1a1c26;
+  border-bottom: 2px solid #e8eaef; padding-bottom: 8px; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.mom-time-badge {
+  font-size: 10.5px; font-weight: 700; background: #f0f2ff;
+  color: #3d5af1; padding: 3px 10px; border-radius: 20px;
+  font-family: 'DM Sans', sans-serif; letter-spacing: 0.3px;
+}
+.mom-item { font-size: 13px; color: #3a3e52; line-height: 1.6; margin-bottom: 6px; padding-left: 14px; position: relative; }
+.mom-item::before { content: '•'; position: absolute; left: 0; color: #3d5af1; }
+.mom-item.highlight { color: #16a34a; }
+.mom-item.concern { color: #b45309; }
+.mom-item.action { background: #f8f9ff; border-left: 3px solid #3d5af1; padding: 6px 10px; border-radius: 0 6px 6px 0; margin-bottom: 7px; }
+.mom-item.action::before { display: none; }
+.mom-sub-label { font-size: 10.5px; font-weight: 700; color: #9196aa; letter-spacing: 0.8px; text-transform: uppercase; margin: 10px 0 6px; }
+.mom-member-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mom-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.mom-rating-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3a3e52; }
+.mom-rating-val { font-weight: 700; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+.mom-rating-high { background: rgba(34,197,94,0.12); color: #16a34a; }
+.mom-rating-low { background: rgba(239,68,68,0.10); color: #b91c1c; }
+.mom-footer-actions {
+  display: flex; gap: 10px; padding: 20px 32px;
+  background: #f8f9ff; border-top: 1px solid #e8eaef; flex-wrap: wrap;
+}
+.mom-close-btn {
+  position: absolute; top: 20px; right: 24px;
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+  color: #fff; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; transition: all 0.15s;
+}
+.mom-close-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* email input inside MOM */
+.mom-email-row { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 220px; }
+.mom-email-input {
+  flex: 1; background: #fff; border: 1px solid rgba(200,205,220,0.7);
+  border-radius: 8px; padding: 7px 12px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: #1a1c26; outline: none;
+}
+.mom-email-input:focus { border-color: #3d5af1; box-shadow: 0 0 0 3px rgba(61,90,241,0.10); }
+
+/* ===== MEMBER MANAGEMENT ===== */
+.member-mgmt-row {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.5); border: 1px solid rgba(200,205,220,0.5);
+  border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 8px;
+  transition: all 0.18s;
+}
+.member-mgmt-row:hover { background: rgba(255,255,255,0.72); }
+.member-mgmt-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  flex-shrink: 0; border: 2px solid rgba(255,255,255,0.5);
+  cursor: pointer; transition: transform 0.15s;
+}
+.member-mgmt-avatar:hover { transform: scale(1.1); }
+.member-field {
+  background: rgba(255,255,255,0.6); border: 1px solid rgba(200,205,220,0.5);
+  border-radius: 7px; padding: 6px 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--text-primary); outline: none; transition: all 0.15s;
+}
+.member-field:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(61,90,241,0.10); background: #fff; }
+.member-field.name-f { width: 130px; font-weight: 600; }
+.member-field.role-f { flex: 1; }
+.member-field.init-f { width: 52px; text-align: center; font-weight: 700; }
+.color-mini-swatches { display: flex; gap: 4px; flex-wrap: wrap; }
+.color-mini { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.12s; }
+.color-mini:hover { transform: scale(1.2); }
+.color-mini.active { border-color: var(--text-primary); transform: scale(1.15); }
+
+@media print {
+  .save-bar, .sidebar, .mom-footer-actions, .mom-close-btn { display: none !important; }
+  .mom-overlay { position: static !important; padding: 0 !important; background: none !important; }
+  .mom-box { box-shadow: none !important; border-radius: 0 !important; }
+  body::before, body::after { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app-layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#3d5af1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">⚡</div>
+      <div>
+        <div class="brand-name" id="brand-name" style="font-size:14px;line-height:1.2;">Atticus Solutions<span style="color:rgba(255,255,255,0.35);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;"> × </span>Stockton10</div>
+        <div class="brand-subtitle">L10 Meeting · Weekly</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="brand-btn active" id="brand-atticus" onclick="toggleBrand('atticus',this)" style="flex:1;padding:5px 8px;border-radius:7px;border:1.5px solid rgba(61,90,241,0.4);background:rgba(61,90,241,0.22);color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;">✓ Atticus</button>
+      <button class="brand-btn active" id="brand-stockton" onclick="toggleBrand('stockton',this)" style="flex:1;padding:5px 8px;border-radius:7px;border:1.5px solid rgba(139,92,246,0.4);background:rgba(139,92,246,0.22);color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;">✓ Stockton10</button>
+    </div>
+  </div>
+  <div class="meeting-timer-block">
+    <div class="timer-label">Meeting Timer</div>
+    <div class="timer-display" id="global-timer">00:00:00</div>
+    <div class="timer-controls">
+      <button class="timer-btn start" id="start-btn" onclick="toggleTimer()">Start</button>
+      <button class="timer-btn" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Agenda</div>
+    <button class="nav-item active" data-page="attendance" onclick="showPage('attendance')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+      Highlights Reel <span class="nav-time-status nav-time-idle" id="navstat-attendance">5m</span>
+    </button>
+    <button class="nav-item" data-page="headlines" onclick="showPage('headlines')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/><path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/></svg>
+      Headlines <span class="nav-time-status nav-time-idle" id="navstat-headlines">5m</span>
+    </button>
+    <button class="nav-item" data-page="metrics" onclick="showPage('metrics')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+      Metrics <span class="nav-time-status nav-time-idle" id="navstat-metrics">5m</span>
+    </button>
+    <button class="nav-item" data-page="rocks" onclick="showPage('rocks')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9zM4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"/></svg>
+      Rocks Update <span class="nav-time-status nav-time-idle" id="navstat-rocks">5m</span>
+    </button>
+    <button class="nav-item" data-page="priorities" onclick="showPage('priorities')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h7a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+      Top 3 Priorities <span class="nav-time-status nav-time-idle" id="navstat-priorities">5m</span>
+    </button>
+    <button class="nav-item" data-page="issues" onclick="showPage('issues')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+      Topics & Issues <span class="nav-time-status nav-time-idle" id="navstat-issues">60m</span>
+    </button>
+    <button class="nav-item" data-page="corevalues" onclick="showPage('corevalues')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"/></svg>
+      Living Core Values <span class="nav-time-status nav-time-idle" id="navstat-corevalues">5m</span>
+    </button>
+    <button class="nav-item" data-page="wrapup" onclick="showPage('wrapup')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+      Wrap-up <span class="nav-time-status nav-time-idle" id="navstat-wrapup">5m</span>
+    </button>
+    <div class="nav-section-label" style="margin-top:8px;">Tools</div>
+    <button class="nav-item" data-page="agenda" onclick="showPage('agenda')">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      Agenda Builder
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="meeting-date" id="meeting-date"></div>
+  </div>
+</aside>
+
+<!-- MEMBER EDIT MODAL -->
+<div class="modal-overlay" id="member-modal">
+  <div class="modal-box">
+    <div class="modal-title">Edit Team Member</div>
+    <input type="hidden" id="edit-member-idx" />
+    <div style="margin-bottom:14px;">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="edit-name" placeholder="Full name" />
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="form-label">Role / Position</label>
+      <input class="form-input" id="edit-role" placeholder="e.g. CMO, Content Lead..." />
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="form-label">Initials (1-2 chars)</label>
+      <input class="form-input" id="edit-initials" placeholder="NV" maxlength="2" style="max-width:80px;" />
+    </div>
+    <div>
+      <label class="form-label">Color</label>
+      <div class="color-swatches" id="color-swatches"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMember()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE BAR -->
+<div class="save-bar" id="save-bar">
+  <span class="save-status" id="save-status">— No changes saved yet</span>
+  <button class="btn btn-ghost btn-sm" onclick="saveToStorage()" style="color:#fff;border-color:rgba(255,255,255,0.2);">💾 Save Now</button>
+  <button class="btn btn-ghost btn-sm" onclick="loadFromStorage(false)" style="color:#fff;border-color:rgba(255,255,255,0.2);">↺ Restore Last Save</button>
+  <button class="btn btn-ghost btn-sm" onclick="clearStorage()" style="color:rgba(239,68,68,0.8);border-color:rgba(239,68,68,0.2);">✕ Clear Saved Data</button>
+  <button class="btn btn-primary btn-sm" onclick="openMOM()">📄 Generate MOM</button>
+</div>
+
+<!-- MOM MODAL -->
+<div class="mom-overlay" id="mom-overlay">
+  <div class="mom-box" style="position:relative;">
+    <div class="mom-header">
+      <button class="mom-close-btn" onclick="closeMOM()">✕</button>
+      <div class="mom-header-title">Minutes of the Meeting</div>
+      <div class="mom-header-sub">L10 WEEKLY MEETING — OFFICIAL RECORD</div>
+      <div class="mom-header-meta">
+        <div class="mom-meta-item"><strong id="mom-brand">Atticus Solutions</strong></div>
+        <div class="mom-meta-item">Date: <strong id="mom-date"></strong></div>
+        <div class="mom-meta-item">Duration: <strong id="mom-duration"></strong></div>
+        <div class="mom-meta-item">Present: <strong id="mom-attendees"></strong></div>
+      </div>
+    </div>
+    <div class="mom-body" id="mom-body"></div>
+    <div class="mom-footer-actions">
+      <div class="mom-email-row">
+        <label style="font-size:12px;font-weight:600;color:#5a5e72;white-space:nowrap;">Send to:</label>
+        <input class="mom-email-input" id="mom-email" value="nate@atticus.ph" placeholder="email@domain.com" />
+        <button class="btn btn-primary btn-sm" onclick="sendMOMEmail()">✉ Send Email</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="downloadMOM()">⬇ Download HTML</button>
+      <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeMOM()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main-content" style="padding-bottom:60px;">
+
+<!-- PAGE: HIGHLIGHTS REEL -->
+<div class="page active" id="page-attendance">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Highlights Reel</div>
+      <div class="page-subtitle">Mark attendance · Share what's new · L10 tip of the week</div>
+    </div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-attendance">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="markAll(true)">All Present</button>
+      <button class="btn btn-ghost btn-sm" onclick="markAll(false)">Clear All</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('headlines')">Next →</button>
+    </div>
+  </div>
+  <div class="glass-card" style="margin-bottom:18px;">
+    <div class="section-header">
+      <span class="section-title">Who Is Present?</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:11px;color:var(--text-muted);">Click ✏ to edit member</span>
+        <span style="background:rgba(61,90,241,0.12);color:var(--accent);border:1px solid rgba(61,90,241,0.20);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;" id="present-count">0 / 7 present</span>
+        <button class="btn btn-ghost btn-sm" onclick="addNewMember()">+ Add Member</button>
+      </div>
+    </div>
+    <div class="attendance-grid" id="attendance-grid"></div>
+  </div>
+  <div class="grid-2" style="gap:16px;">
+    <div class="glass-card">
+      <div class="section-header"><span class="section-title">What's New</span></div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;font-style:italic;">"Share good news from the last 7 days. One personal, one business."</p>
+      <div id="whats-new-list"></div>
+      <button class="add-btn" onclick="addWhatsNew()">+ Add Update</button>
+    </div>
+    <div class="glass-card">
+      <div class="section-header"><span class="section-title">L10 Tip of the Week</span></div>
+      <div style="background:rgba(61,90,241,0.05);border:1px solid rgba(61,90,241,0.14);border-radius:10px;padding:14px;">
+        <textarea class="form-textarea" id="l10-tip" style="min-height:100px;background:transparent;border:none;padding:0;resize:none;font-size:13px;color:var(--text-primary);">Don't make your Goals too big. Your Goal should be big enough to be a stretch for you to complete.</textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: HEADLINES -->
+<div class="page" id="page-headlines">
+  <div class="page-header">
+    <div><div class="page-title">Headlines</div><div class="page-subtitle">Wins, concerns, and segues from the team</div></div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-headlines">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('attendance')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('metrics')">Next →</button>
+    </div>
+  </div>
+  <div class="glass-card" style="margin-bottom:18px;">
+    <div class="section-header"><span class="section-title">Add a Headline</span></div>
+    <div class="grid-3" style="gap:10px;margin-bottom:12px;">
+      <div>
+        <label class="form-label">Member</label>
+        <select class="form-select" id="hl-member"></select>
+      </div>
+      <div>
+        <label class="form-label">Type</label>
+        <select class="form-select" id="hl-type">
+          <option value="win">🏆 Win</option>
+          <option value="concern">⚠️ Concern</option>
+          <option value="segue">🔀 Segue</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Headline</label>
+        <input class="form-input" id="hl-text" placeholder="What's the update?" onkeydown="if(event.key==='Enter')addHeadline()" />
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="addHeadline()">Add Headline</button>
+  </div>
+  <div class="glass-card">
+    <div class="section-header"><span class="section-title">Active Headlines</span></div>
+    <div id="headlines-list"><p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">No headlines yet. Add one above.</p></div>
+  </div>
+</div>
+
+<!-- PAGE: METRICS -->
+<div class="page" id="page-metrics">
+  <div class="page-header">
+    <div><div class="page-title">Metrics & Scorecard</div><div class="page-subtitle">Track weekly & monthly targets vs declared goals · YTD production overview</div></div>
+    <div class="header-actions">
+      <div class="tab-switcher">
+        <button class="tab-btn active" onclick="switchMetricTab('weekly',this)">Weekly</button>
+        <button class="tab-btn" onclick="switchMetricTab('monthly',this)">Monthly</button>
+      </div>
+      <span class="section-timer-chip" id="stimer-metrics">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('headlines')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('rocks')">Next →</button>
+    </div>
+  </div>
+  <div class="ytd-bar" id="ytd-bar"></div>
+  <!-- WEEKLY -->
+  <div id="metrics-weekly-view">
+    <div class="glass-card">
+      <div class="section-header">
+        <span class="section-title">Weekly Scorecard</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="addWeeklyMetric()">+ Add Metric</button>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Enter values each week. Cells turn <span style="color:#16a34a;font-weight:600;">green</span> when goal is met, <span style="color:#b91c1c;font-weight:600;">red</span> when missed.</p>
+      <div class="metrics-table-wrap">
+        <table class="metrics-table" id="metrics-table">
+          <thead>
+            <tr>
+              <th>Owner</th>
+              <th>Metric</th>
+              <th>Weekly Goal</th>
+              <th>This Week</th>
+              <th>Last Week</th>
+              <th>2w Ago</th>
+              <th>3w Ago</th>
+              <th>4w Ago</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="metrics-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- MONTHLY -->
+  <div id="metrics-monthly-view" style="display:none;">
+    <div class="glass-card">
+      <div class="section-header">
+        <span class="section-title">Monthly Production</span>
+        <button class="btn btn-ghost btn-sm" onclick="addMonthlyMetric()">+ Add Metric</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Track monthly actuals vs monthly goals. Cells highlight based on target achievement.</p>
+      <div class="metrics-table-wrap">
+        <table class="metrics-table" id="monthly-table">
+          <thead>
+            <tr>
+              <th>Owner</th>
+              <th>Metric</th>
+              <th>Monthly Goal</th>
+              <th>Mar 2026</th>
+              <th>Feb 2026</th>
+              <th>Jan 2026</th>
+              <th>Dec 2025</th>
+              <th>Nov 2025</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="monthly-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: ROCKS -->
+<div class="page" id="page-rocks">
+  <div class="page-header">
+    <div><div class="page-title">Rocks Update</div><div class="page-subtitle">Quarterly goals · Milestones · On/Off track per member</div></div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-rocks">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('metrics')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('priorities')">Next →</button>
+    </div>
+  </div>
+  <div id="rocks-container"></div>
+</div>
+
+<!-- PAGE: PRIORITIES -->
+<div class="page" id="page-priorities">
+  <div class="page-header">
+    <div><div class="page-title">Top 3 Priorities</div><div class="page-subtitle">This week's declared priorities per team member</div></div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-priorities">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('rocks')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('issues')">Next →</button>
+    </div>
+  </div>
+  <div id="priorities-container"></div>
+</div>
+
+<!-- PAGE: ISSUES -->
+<div class="page" id="page-issues">
+  <div class="page-header">
+    <div><div class="page-title">Topics & Issues</div><div class="page-subtitle">Active items · SPOC · Dependencies · Reference files</div></div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-issues">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('priorities')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('corevalues')">Next →</button>
+    </div>
+  </div>
+  <div id="issues-container"></div>
+  <button class="add-btn" onclick="addIssue()">+ Add Topic / Issue</button>
+</div>
+
+<!-- PAGE: CORE VALUES -->
+<div class="page" id="page-corevalues">
+  <div class="page-header">
+    <div><div class="page-title">Living Core Values</div><div class="page-subtitle">Recognize multiple team members · Discuss values in action this week</div></div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-corevalues">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('issues')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('wrapup')">Next →</button>
+    </div>
+  </div>
+  <div class="grid-2" id="core-values-grid"></div>
+</div>
+
+<!-- PAGE: WRAP-UP -->
+<div class="page" id="page-wrapup">
+  <div class="page-header">
+    <div><div class="page-title">Wrap-up & Rating</div><div class="page-subtitle">Rate the meeting 1–10 · Below 8? Drop to Topics & Issues.</div></div>
+    <div class="header-actions">
+      <span class="section-timer-chip" id="stimer-wrapup">⏱ 0:00</span>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('corevalues')">← Back</button>
+      <button class="btn btn-primary" onclick="finalizeMeeting()">✓ Close & Generate MOM</button>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-bottom:18px;" id="ratings-grid"></div>
+  <div class="glass-card" style="margin-bottom:16px;">
+    <div class="section-header"><span class="section-title">To-dos in Progress</span></div>
+    <div id="wrapup-todos"><p style="color:var(--text-muted);font-size:13px;">No to-dos yet. Add one below.</p></div>
+    <button class="add-btn" onclick="addWrapupTodo()">+ Add Quick To-do</button>
+  </div>
+  <div class="glass-card">
+    <div class="section-header">
+      <span class="section-title">Feedback</span>
+      <span style="font-size:11px;color:var(--text-muted);font-style:italic;">How can we get even better next week? (optional)</span>
+    </div>
+    <textarea class="form-textarea" placeholder="Share your feedback for next week..." style="min-height:110px;"></textarea>
+  </div>
+</div>
+
+<!-- PAGE: AGENDA -->
+<div class="page" id="page-agenda">
+  <div class="page-header">
+    <div><div class="page-title">Agenda Builder & Settings</div><div class="page-subtitle">Edit agenda timing · Manage team members · Settings carry across sessions</div></div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="addAgendaItem()">+ Add Agenda Item</button>
+    </div>
+  </div>
+
+  <!-- AGENDA LIST -->
+  <div class="glass-card" style="margin-bottom:18px;">
+    <div class="section-header">
+      <span class="section-title">Agenda Items</span>
+      <span style="font-size:12px;color:var(--text-muted);">Edit names and times. Changes update the efficiency timer thresholds live.</span>
+    </div>
+    <div id="agenda-list"></div>
+    <div style="height:1px;background:rgba(180,185,210,0.35);margin:14px 0;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:13px;color:var(--text-secondary);">Total allocated: <strong id="agenda-total">0m</strong></div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('attendance')">▶ Start Meeting</button>
+    </div>
+  </div>
+
+  <!-- MEMBER MANAGEMENT -->
+  <div class="glass-card">
+    <div class="section-header">
+      <span class="section-title">Team Members</span>
+      <button class="btn btn-primary btn-sm" onclick="addMemberInline()">+ Add Member</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Add, edit, or remove team members. Changes automatically update attendance, priorities, rocks, ratings, and all dropdowns.</p>
+    <div id="member-mgmt-list"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ===================== DATA =====================
+let teamMembers = [
+  { name:'Nate',   role:'CMO',              initials:'N',  color:'#3d5af1' },
+  { name:'Enzo',   role:'Digital Manager',  initials:'E',  color:'#8b5cf6' },
+  { name:'Yvonne', role:'Content Lead',     initials:'Y',  color:'#ec4899' },
+  { name:'Iana',   role:'Content Writer',   initials:'I',  color:'#14b8a6' },
+  { name:'Elvin',  role:'Graphic Artist',   initials:'El', color:'#f59e0b' },
+  { name:'Dianne', role:'Web Developer',    initials:'D',  color:'#22c55e' },
+  { name:'Will',   role:'Web Contractor',   initials:'W',  color:'#ef4444' }
+];
+
+const COLORS = ['#3d5af1','#8b5cf6','#ec4899','#14b8a6','#f59e0b','#22c55e','#ef4444','#0ea5e9','#a855f7','#f97316'];
+const attendance = {};
+const headlines = [];
+let meetingSecs = 0, meetingRunning = false, timerInterval = null;
+
+// ===================== SECTION TIMERS =====================
+const sectionPages = ['attendance','headlines','metrics','rocks','priorities','issues','corevalues','wrapup','agenda'];
+
+// Map page keys to agenda item name keywords for time lookup
+const pageToAgendaKey = {
+  attendance: 'highlights',
+  headlines:  'headline',
+  metrics:    'metric',
+  rocks:      'rocks',
+  priorities: 'priorit',
+  issues:     'issues',
+  corevalues: 'core',
+  wrapup:     'wrap',
+};
+
+const sectionTimers = {};
+const sectionLog = {};
+sectionPages.forEach(p => { sectionTimers[p] = { secs: 0, interval: null }; sectionLog[p] = 0; });
+
+let currentSection = 'attendance';
+
+function getAllocatedSecs(page) {
+  const key = pageToAgendaKey[page] || page;
+  const item = agendaItems.find(a => a.name.toLowerCase().includes(key));
+  return item ? (parseInt(item.time) || 5) * 60 : 5 * 60;
+}
+
+function startSectionTimer(page) {
+  if(sectionTimers[page].interval) clearInterval(sectionTimers[page].interval);
+  sectionTimers[page].interval = setInterval(() => {
+    sectionTimers[page].secs++;
+    updateSectionChip(page);
+    updateNavStat(page);
+  }, 1000);
+}
+
+function stopSectionTimer(page) {
+  if(sectionTimers[page].interval) {
+    clearInterval(sectionTimers[page].interval);
+    sectionTimers[page].interval = null;
+    sectionLog[page] = (sectionLog[page] || 0) + sectionTimers[page].secs;
+    sectionTimers[page].secs = 0;
+    // freeze chip to final state
+    updateSectionChip(page, true);
+    updateNavStat(page, true);
+  }
+}
+
+function getEfficiencyState(spentSecs, allocSecs) {
+  if(allocSecs === 0) return 'ok';
+  const pct = spentSecs / allocSecs;
+  if(pct < 0.85) return 'ok';    // well within time
+  if(pct < 1.0)  return 'warn';  // approaching limit (85–99%)
+  return 'over';                  // exceeded
+}
+
+function updateSectionChip(page, stopped = false) {
+  const chip = document.getElementById('stimer-' + page);
+  if(!chip) return;
+  const spent = sectionTimers[page].secs;
+  const alloc = getAllocatedSecs(page);
+  const state = getEfficiencyState(spent, alloc);
+  const m = Math.floor(spent/60), s = spent % 60;
+  const timeStr = `${m}:${String(s).padStart(2,'0')}`;
+  const allocMin = Math.round(alloc/60);
+  const pct = alloc ? Math.round(spent/alloc*100) : 0;
+
+  let icon, label, cls;
+  if(stopped) {
+    if(state === 'ok')   { icon = '✓'; label = `${timeStr} / ${allocMin}m`; cls = 'done-good'; }
+    if(state === 'warn') { icon = '⚠'; label = `${timeStr} / ${allocMin}m`; cls = 'done-warn'; }
+    if(state === 'over') { icon = '⚠'; label = `+${Math.round((spent-alloc)/60)}m over`; cls = 'done-over'; }
+  } else {
+    if(state === 'ok')   { icon = '⏱'; label = `${timeStr} / ${allocMin}m`; cls = 'running'; }
+    if(state === 'warn') { icon = '⚡'; label = `${timeStr} — wrapping up`; cls = 'warn'; }
+    if(state === 'over') { icon = '🔴'; label = `+${Math.round((spent-alloc)/60)}m OVER`; cls = 'over'; }
+  }
+
+  chip.textContent = `${icon} ${label}`;
+  chip.className = `section-timer-chip ${cls}`;
+}
+
+function updateNavStat(page, stopped = false) {
+  const el = document.getElementById('navstat-' + page);
+  if(!el) return;
+  const spent = (sectionLog[page] || 0) + sectionTimers[page].secs;
+  const alloc = getAllocatedSecs(page);
+  const allocMin = Math.round(alloc/60);
+
+  if(spent === 0) {
+    el.textContent = `${allocMin}m`;
+    el.className = 'nav-time-status nav-time-idle';
+    return;
+  }
+
+  const state = getEfficiencyState(spent, alloc);
+  const m = Math.floor(spent/60), s = spent%60;
+  const timeStr = `${m}:${String(s).padStart(2,'0')}`;
+
+  if(state === 'ok')   { el.textContent = `✓ ${timeStr}`; el.className = 'nav-time-status nav-time-ok'; }
+  if(state === 'warn') { el.textContent = `⚡ ${timeStr}`; el.className = 'nav-time-status nav-time-warn'; }
+  if(state === 'over') {
+    const over = Math.round((spent-alloc)/60);
+    el.textContent = `⚠ +${over}m`; el.className = 'nav-time-status nav-time-over';
+  }
+}
+
+function fmtSecs(s) {
+  if(!s) return '0 min';
+  const m = Math.floor(s/60), sec = s%60;
+  if(m === 0) return `${sec}s`;
+  if(sec === 0) return `${m} min`;
+  return `${m}m ${sec}s`;
+}
+
+// ===================== BRAND TOGGLE =====================
+const activeBrands = { atticus: true, stockton: true };
+function toggleBrand(brand, btn) {
+  activeBrands[brand] = !activeBrands[brand];
+  const isOn = activeBrands[brand];
+  btn.style.opacity = isOn ? '1' : '0.4';
+  btn.textContent = isOn ? `✓ ${brand === 'atticus' ? 'Atticus' : 'Stockton10'}` : `  ${brand === 'atticus' ? 'Atticus' : 'Stockton10'}`;
+  updateCombinedBrandName();
+}
+function updateCombinedBrandName() {
+  const el = document.getElementById('brand-name');
+  if(!el) return;
+  const a = activeBrands.atticus, s = activeBrands.stockton;
+  if(a && s)  el.innerHTML = `Atticus Solutions<span style="color:rgba(255,255,255,0.35);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;"> × </span>Stockton10`;
+  else if(a)  el.textContent = 'Atticus Solutions';
+  else if(s)  el.textContent = 'Stockton10';
+  else        el.textContent = '—';
+}
+
+// ===================== INIT =====================
+let autoSaveTimer = null;
+let hasUnsaved = false;
+
+function markUnsaved() {
+  hasUnsaved = true;
+  const el = document.getElementById('save-status');
+  if(el) { el.textContent = '● Unsaved changes'; el.className = 'save-status unsaved'; }
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(saveToStorage, 30000); // auto-save every 30s
+}
+
+function saveToStorage() {
+  try {
+    const snapshot = collectSnapshot();
+    localStorage.setItem('l10_meeting_data', JSON.stringify(snapshot));
+    localStorage.setItem('l10_save_time', new Date().toISOString());
+    hasUnsaved = false;
+    const el = document.getElementById('save-status');
+    const t = new Date().toLocaleTimeString();
+    if(el){ el.textContent = `✓ Saved at ${t}`; el.className = 'save-status saved'; }
+  } catch(e) {
+    console.warn('Save failed:', e);
+  }
+}
+
+function loadFromStorage() {
+  const raw = localStorage.getItem('l10_meeting_data');
+  if(!raw){ alert('No saved data found.'); return; }
+  const d = JSON.parse(raw);
+  const t = localStorage.getItem('l10_save_time');
+  if(!confirm(`Restore save from ${t ? new Date(t).toLocaleString() : 'unknown time'}? This will overwrite current changes.`)) return;
+  applySnapshot(d);
+  const el = document.getElementById('save-status');
+  if(el){ el.textContent = `↺ Restored from ${new Date(t).toLocaleTimeString()}`; el.className = 'save-status saved'; }
+}
+
+function clearStorage() {
+  if(!confirm('Clear all saved data? This cannot be undone.')) return;
+  localStorage.removeItem('l10_data_v1');
+  localStorage.removeItem('l10_save_time_v1');
+  const el = document.getElementById('save-status');
+  if(el){ el.textContent = '— Cleared'; el.className = 'save-status'; }
+}
+
+// VERSIONED SAVE KEY — bumping to v1 so old keys don't interfere
+const SAVE_KEY = 'l10_data_v1';
+const SAVE_TIME_KEY = 'l10_save_time_v1';
+
+function collectSnapshot() {
+  return {
+    _version: 1,
+    teamMembers: JSON.parse(JSON.stringify(teamMembers)),
+    attendance: {...attendance},
+    headlines: [...headlines],
+    weeklyMetrics: JSON.parse(JSON.stringify(weeklyMetrics)),
+    monthlyMetrics: JSON.parse(JSON.stringify(monthlyMetrics)),
+    agendaItems: JSON.parse(JSON.stringify(agendaItems)),
+    activeBrandsSnap: {...activeBrands},
+    l10tip: document.getElementById('l10-tip')?.value || '',
+    sectionLog: {...sectionLog},
+    meetingSecs,
+    // DOM snapshots for free-form sections
+    whatsNew:       document.getElementById('whats-new-list')?.innerHTML || '',
+    issuesHTML:     document.getElementById('issues-container')?.innerHTML || '',
+    wrapupTodos:    document.getElementById('wrapup-todos')?.innerHTML || '',
+    wrapupFeedback: document.querySelector('#page-wrapup .form-textarea')?.value || '',
+    prioritiesHTML: document.getElementById('priorities-container')?.innerHTML || '',
+    rocksHTML:      document.getElementById('rocks-container')?.innerHTML || '',
+    coreValueNotes: Array.from(document.querySelectorAll('#core-values-grid .form-textarea')).map(t=>t.value),
+    ratings: teamMembers.map(m => {
+      const sel = document.querySelector(`#rating-${m.name} .rating-btn.selected`);
+      return { name: m.name, val: sel ? sel.textContent.trim() : null };
+    }),
+  };
+}
+
+function saveToStorage(silent = false) {
+  try {
+    const snap = collectSnapshot();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+    localStorage.setItem(SAVE_TIME_KEY, new Date().toISOString());
+    hasUnsaved = false;
+    if(!silent) {
+      const el = document.getElementById('save-status');
+      const t = new Date().toLocaleTimeString();
+      if(el){ el.textContent = `✓ Saved at ${t}`; el.className = 'save-status saved'; }
+    }
+  } catch(e) {
+    console.warn('Save failed:', e);
+  }
+}
+
+function loadFromStorage(silent = false) {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(!raw) {
+    if(!silent) alert('No saved data found.');
+    return false;
+  }
+  const t = localStorage.getItem(SAVE_TIME_KEY);
+  if(!silent && !confirm(`Restore save from ${t ? new Date(t).toLocaleString() : 'unknown time'}?\nThis will overwrite current session.`)) return false;
+  try {
+    const d = JSON.parse(raw);
+    applySnapshot(d);
+    const el = document.getElementById('save-status');
+    const label = t ? `↺ Restored · Saved ${new Date(t).toLocaleTimeString()}` : '↺ Restored';
+    if(el){ el.textContent = label; el.className = 'save-status saved'; }
+    return true;
+  } catch(e) {
+    if(!silent) alert('Could not restore: data may be corrupted.');
+    return false;
+  }
+}
+
+function applySnapshot(d) {
+  if(d.teamMembers) teamMembers = JSON.parse(JSON.stringify(d.teamMembers));
+  if(d.attendance)  Object.assign(attendance, d.attendance);
+  if(d.headlines)   { headlines.length=0; headlines.push(...d.headlines); }
+  if(d.weeklyMetrics)  { weeklyMetrics.length=0; weeklyMetrics.push(...d.weeklyMetrics); }
+  if(d.monthlyMetrics) { monthlyMetrics.length=0; monthlyMetrics.push(...d.monthlyMetrics); }
+  if(d.agendaItems)    { agendaItems.length=0; agendaItems.push(...d.agendaItems); }
+  if(d.sectionLog)  Object.assign(sectionLog, d.sectionLog);
+  if(d.meetingSecs) meetingSecs = d.meetingSecs;
+  if(d.activeBrandsSnap) {
+    Object.assign(activeBrands, d.activeBrandsSnap);
+    updateCombinedBrandName();
+    // sync toggle buttons
+    ['atticus','stockton'].forEach(b => {
+      const btn = document.getElementById('brand-'+b);
+      if(btn) {
+        btn.style.opacity = activeBrands[b] ? '1' : '0.4';
+        btn.textContent = activeBrands[b]
+          ? `✓ ${b==='atticus'?'Atticus':'Stockton10'}`
+          : `  ${b==='atticus'?'Atticus':'Stockton10'}`;
+      }
+    });
+  }
+
+  // Re-render all component sections
+  renderAttendance();
+  initMetrics();
+  initRatings();
+  initAgenda();
+  initCoreValues();
+  renderHeadlines();
+
+  // Restore DOM snapshots
+  setTimeout(() => {
+    const set = (id, val) => { const el=document.getElementById(id); if(el && val) el.innerHTML=val; };
+    const setVal = (sel, val) => { const el=document.querySelector(sel); if(el && val!==undefined) el.value=val; };
+    set('whats-new-list',       d.whatsNew);
+    set('priorities-container', d.prioritiesHTML);
+    set('rocks-container',      d.rocksHTML);
+    set('issues-container',     d.issuesHTML);
+    set('wrapup-todos',         d.wrapupTodos);
+    setVal('#l10-tip',          d.l10tip);
+    setVal('#page-wrapup .form-textarea', d.wrapupFeedback);
+    if(d.coreValueNotes) {
+      const tas = document.querySelectorAll('#core-values-grid .form-textarea');
+      d.coreValueNotes.forEach((v,i) => { if(tas[i]) tas[i].value = v; });
+    }
+    if(d.ratings) {
+      d.ratings.forEach(r => {
+        if(!r.val) return;
+        const group = document.getElementById('rating-'+r.name);
+        if(group) group.querySelectorAll('.rating-btn').forEach(b => {
+          if(b.textContent.trim() === r.val.trim()) b.classList.add('selected');
+        });
+        const valEl = document.getElementById('rating-val-'+r.name);
+        if(valEl) { const n=parseInt(r.val); valEl.textContent = n<8?`${n} — Add to Issues!`:`${n} ⭐`; }
+      });
+    }
+    updateTimerDisplay();
+  }, 50);
+}
+
+// Hook markUnsaved to input changes globally
+document.addEventListener('input', () => markUnsaved(), true);
+document.addEventListener('change', () => markUnsaved(), true);
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  setMeetingDate();
+  // Try to auto-restore last save silently
+  const hasSave = localStorage.getItem(SAVE_KEY);
+  if(hasSave) {
+    loadFromStorage(true); // silent restore
+    const t = localStorage.getItem(SAVE_TIME_KEY);
+    const el = document.getElementById('save-status');
+    if(el && t) { el.textContent = `↺ Auto-restored · ${new Date(t).toLocaleString()}`; el.className = 'save-status saved'; }
+  } else {
+    renderAttendance();
+    initMetrics();
+    initRocks();
+    initPriorities();
+    initIssues();
+    initRatings();
+    initAgenda();
+    initCoreValues();
+    rebuildMemberSelects();
+  }
+  // Auto-save every 60s
+  setInterval(() => saveToStorage(true), 60000);
+});
+
+function setMeetingDate() {
+  const d = new Date();
+  document.getElementById('meeting-date').textContent =
+    d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+
+// ===================== TIMER =====================
+function toggleTimer() {
+  const btn = document.getElementById('start-btn');
+  if (meetingRunning) {
+    clearInterval(timerInterval); meetingRunning = false; btn.textContent = 'Resume';
+  } else {
+    timerInterval = setInterval(()=>{ meetingSecs++; updateTimerDisplay(); }, 1000);
+    meetingRunning = true; btn.textContent = 'Pause';
+  }
+}
+function resetTimer() {
+  clearInterval(timerInterval); meetingRunning = false; meetingSecs = 0;
+  document.getElementById('start-btn').textContent = 'Start'; updateTimerDisplay();
+}
+function updateTimerDisplay() {
+  const h=Math.floor(meetingSecs/3600), m=Math.floor((meetingSecs%3600)/60), s=meetingSecs%60;
+  document.getElementById('global-timer').textContent =
+    `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+
+// ===================== NAV =====================
+function showPage(id) {
+  // Stop timer on current section, start on new
+  if(currentSection !== id) {
+    stopSectionTimer(currentSection);
+    currentSection = id;
+    startSectionTimer(id);
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(btn=>{
+    const oc = btn.getAttribute('onclick')||'';
+    if(oc.includes("'"+id+"'")) btn.classList.add('active');
+  });
+  // Render member management when agenda/settings page opens
+  if(id === 'agenda') renderMemberMgmt();
+}
+
+// ===================== ATTENDANCE =====================
+function renderAttendance() {
+  const grid = document.getElementById('attendance-grid');
+  grid.innerHTML = '';
+  teamMembers.forEach((m,i) => {
+    if(!(m.name in attendance)) attendance[m.name] = false;
+    const card = document.createElement('div');
+    card.className = 'attendance-card' + (attendance[m.name]?' present':'');
+    card.id = 'attend-'+i;
+    card.innerHTML = `
+      <div class="attend-edit-btn" onclick="event.stopPropagation();openEditModal(${i})">✏</div>
+      <div class="attend-avatar" style="background:${m.color};">${m.initials}</div>
+      <div class="attend-name">${m.name}</div>
+      <div class="attend-role">${m.role}</div>
+      <div class="attend-check">✓</div>
+    `;
+    card.addEventListener('click', ()=>toggleAttendance(m.name,i,card));
+    grid.appendChild(card);
+  });
+  updatePresentCount();
+  rebuildMemberSelects();
+}
+
+function toggleAttendance(name,i,card) {
+  attendance[name] = !attendance[name];
+  card.classList.toggle('present', attendance[name]);
+  updatePresentCount();
+}
+function markAll(state) {
+  teamMembers.forEach((m,i)=>{
+    attendance[m.name]=state;
+    const c=document.getElementById('attend-'+i);
+    if(c) c.classList.toggle('present',state);
+  });
+  updatePresentCount();
+}
+function updatePresentCount() {
+  const cnt = Object.values(attendance).filter(Boolean).length;
+  document.getElementById('present-count').textContent = `${cnt} / ${teamMembers.length} present`;
+}
+
+function addNewMember() {
+  teamMembers.push({ name:'New Member', role:'Role', initials:'?', color:COLORS[teamMembers.length%COLORS.length] });
+  renderAttendance(); initRatings(); initPriorities(); initRocks(); initCoreValues();
+  renderMemberMgmt();
+  markUnsaved();
+}
+
+// ===================== MEMBER MANAGEMENT (Agenda Builder) =====================
+function renderMemberMgmt() {
+  const list = document.getElementById('member-mgmt-list');
+  if(!list) return;
+  list.innerHTML = '';
+  teamMembers.forEach((m, i) => {
+    const row = document.createElement('div');
+    row.className = 'member-mgmt-row';
+    row.innerHTML = `
+      <div class="member-mgmt-avatar" id="mmavatar-${i}" style="background:${m.color};" title="Click color swatches below to change">${m.initials}</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input class="member-field name-f" value="${m.name}" placeholder="Name" />
+          <input class="member-field role-f" value="${m.role}" placeholder="Role / Function" />
+          <input class="member-field init-f" value="${m.initials}" placeholder="NV" maxlength="3" />
+        </div>
+        <div class="color-mini-swatches" id="mmcolors-${i}">
+          ${COLORS.map(c=>`<div class="color-mini${m.color===c?' active':''}" style="background:${c};" data-color="${c}"></div>`).join('')}
+        </div>
+      </div>
+      <button style="width:26px;height:26px;border-radius:7px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);color:#ef4444;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;flex-shrink:0;" title="Remove member" data-remove>✕</button>
+    `;
+
+    const [nameInp, roleInp, initInp] = row.querySelectorAll('.member-field');
+    nameInp.addEventListener('input', () => { teamMembers[i].name = nameInp.value; syncMemberChange(i); });
+    roleInp.addEventListener('input', () => { teamMembers[i].role = roleInp.value; syncMemberChange(i); });
+    initInp.addEventListener('input', () => {
+      teamMembers[i].initials = initInp.value;
+      document.getElementById('mmavatar-'+i).textContent = initInp.value;
+      syncMemberChange(i);
+    });
+    row.querySelectorAll('.color-mini').forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        teamMembers[i].color = swatch.dataset.color;
+        document.getElementById('mmavatar-'+i).style.background = swatch.dataset.color;
+        row.querySelectorAll('.color-mini').forEach(s=>s.classList.remove('active'));
+        swatch.classList.add('active');
+        syncMemberChange(i);
+      });
+    });
+    row.querySelector('[data-remove]').addEventListener('click', () => {
+      if(!confirm(`Remove ${teamMembers[i].name} from the team? This cannot be undone.`)) return;
+      delete attendance[teamMembers[i].name];
+      teamMembers.splice(i, 1);
+      renderAttendance(); initRatings(); initPriorities(); initRocks(); initCoreValues();
+      renderMemberMgmt(); rebuildMemberSelects(); markUnsaved();
+    });
+    list.appendChild(row);
+  });
+}
+
+function addMemberInline() {
+  teamMembers.push({ name:'New Member', role:'Role', initials:'?', color:COLORS[teamMembers.length%COLORS.length] });
+  renderAttendance(); initRatings(); initPriorities(); initRocks(); initCoreValues();
+  renderMemberMgmt(); rebuildMemberSelects(); markUnsaved();
+  // scroll last row into view
+  const list = document.getElementById('member-mgmt-list');
+  list?.lastElementChild?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  list?.lastElementChild?.querySelector('.member-field')?.focus();
+}
+
+function syncMemberChange(i) {
+  // Re-render attendance card for this member only
+  const card = document.getElementById('attend-'+i);
+  if(card) {
+    const m = teamMembers[i];
+    card.querySelector('.attend-avatar').style.background = m.color;
+    card.querySelector('.attend-avatar').textContent = m.initials;
+    card.querySelector('.attend-name').textContent = m.name;
+    card.querySelector('.attend-role').textContent = m.role;
+  }
+  rebuildMemberSelects();
+  markUnsaved();
+}
+
+// ===================== MEMBER EDIT MODAL =====================
+function openEditModal(idx) {
+  const m = teamMembers[idx];
+  document.getElementById('edit-member-idx').value = idx;
+  document.getElementById('edit-name').value = m.name;
+  document.getElementById('edit-role').value = m.role;
+  document.getElementById('edit-initials').value = m.initials;
+  const sw = document.getElementById('color-swatches');
+  sw.innerHTML = COLORS.map(c=>`<div class="color-swatch${m.color===c?' selected':''}" style="background:${c};" onclick="selectColor('${c}',this)"></div>`).join('');
+  document.getElementById('member-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('member-modal').classList.remove('open'); }
+function selectColor(c, el) {
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  el.dataset.color = c;
+}
+function saveMember() {
+  const idx = parseInt(document.getElementById('edit-member-idx').value);
+  const selColor = document.querySelector('.color-swatch.selected');
+  teamMembers[idx] = {
+    name: document.getElementById('edit-name').value||teamMembers[idx].name,
+    role: document.getElementById('edit-role').value||teamMembers[idx].role,
+    initials: document.getElementById('edit-initials').value||teamMembers[idx].initials,
+    color: selColor ? getComputedStyle(selColor).backgroundColor : teamMembers[idx].color
+  };
+  // fix: store hex color properly
+  if(selColor) {
+    const found = COLORS.find(c=>{ const tmp=document.createElement('div'); tmp.style.background=c; document.body.appendChild(tmp); const cs=getComputedStyle(tmp).backgroundColor; document.body.removeChild(tmp); return cs===getComputedStyle(selColor).backgroundColor; });
+    if(found) teamMembers[idx].color = found;
+  }
+  closeModal();
+  renderAttendance(); initRatings(); initCoreValues();
+}
+
+// rebuild all member selects across the page
+function rebuildMemberSelects() {
+  const opts = teamMembers.map(m=>`<option>${m.name} (${m.role})</option>`).join('');
+  const optsSimple = teamMembers.map(m=>`<option>${m.name}</option>`).join('');
+  const hlSel = document.getElementById('hl-member');
+  if(hlSel) hlSel.innerHTML = optsSimple;
+}
+
+// ===================== WHATS NEW =====================
+function addWhatsNew() {
+  const list = document.getElementById('whats-new-list');
+  const d = document.createElement('div');
+  d.style.cssText='display:flex;gap:8px;margin-bottom:8px;align-items:center;';
+  d.innerHTML=`<select class="form-select" style="width:130px;">${teamMembers.map(m=>`<option>${m.name}</option>`).join('')}</select><input class="form-input" placeholder="Share your update..." style="flex:1;"/><button class="del-btn" onclick="this.parentElement.remove()">✕</button>`;
+  list.appendChild(d);
+}
+
+// ===================== HEADLINES =====================
+function addHeadline() {
+  const member = document.getElementById('hl-member').value;
+  const type = document.getElementById('hl-type').value;
+  const text = document.getElementById('hl-text').value.trim();
+  if(!text) return;
+  headlines.push({member,type,text});
+  renderHeadlines();
+  document.getElementById('hl-text').value='';
+}
+function renderHeadlines() {
+  const list = document.getElementById('headlines-list');
+  if(!headlines.length){ list.innerHTML='<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">No headlines yet.</p>'; return; }
+  const cls={win:'hl-win',concern:'hl-concern',segue:'hl-segue'};
+  const lbl={win:'🏆 Win',concern:'⚠️ Concern',segue:'🔀 Segue'};
+  list.innerHTML=headlines.map((h,i)=>`
+    <div class="headline-item">
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;">
+          <div class="avatar avatar-sm" style="background:${getMColor(h.member)};">${h.member[0]}</div>
+          <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">${h.member}</span>
+          <span class="${cls[h.type]}">${lbl[h.type]}</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:500;color:var(--text-primary);">${h.text}</div>
+      </div>
+      <button class="del-btn" onclick="headlines.splice(${i},1);renderHeadlines()">✕</button>
+    </div>
+  `).join('');
+}
+function getMColor(name){ const m=teamMembers.find(x=>name.startsWith(x.name)); return m?m.color:'#888'; }
+
+// ===================== METRICS =====================
+const weeklyMetrics = [];
+const monthlyMetrics = [];
+
+function initMetrics() { renderWeeklyMetrics(); renderMonthlyMetrics(); buildYtdBar(); }
+
+/* ---- shared row builder ---- */
+function buildMetricRow(arr, i, tbodyId) {
+  const r = arr[i];
+  const ownerOpts = teamMembers.map(m=>`<option${m.name===r.owner?' selected':''}>${m.name}</option>`).join('');
+  const colStyle = `width:64px;background:rgba(255,255,255,0.6);border:1px solid rgba(200,205,220,0.5);border-radius:6px;padding:4px 6px;font-size:12px;font-weight:600;text-align:center;font-family:'DM Sans',sans-serif;outline:none;color:var(--text-primary);`;
+  const goalStyle = `width:64px;background:rgba(255,255,255,0.5);border:1px solid rgba(200,205,220,0.4);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600;text-align:center;font-family:'DM Sans',sans-serif;outline:none;color:var(--text-secondary);`;
+
+  const cells = r.vals.map((v,j) => {
+    const n = parseFloat(v), g = parseFloat(r.goal);
+    const bg = (v!=='' && !isNaN(n) && !isNaN(g))
+      ? (n>=g ? 'background:rgba(34,197,94,0.15);color:#16a34a;' : 'background:rgba(239,68,68,0.12);color:#b91c1c;')
+      : '';
+    return `<td><input data-col="${j}" style="${colStyle}${bg}" value="${v}" placeholder="—" /></td>`;
+  }).join('');
+
+  const tr = document.createElement('tr');
+  tr.dataset.idx = i;
+  tr.dataset.tbl = tbodyId;
+  tr.innerHTML = `
+    <td>
+      <select style="background:rgba(255,255,255,0.55);border:1px solid rgba(200,205,220,0.4);border-radius:6px;padding:3px 6px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;">
+        ${ownerOpts}
+      </select>
+    </td>
+    <td><input class="metric-name-input" value="${r.metric}" placeholder="Metric name…" style="width:200px;" /></td>
+    <td>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <span style="font-size:11px;color:var(--text-muted);">≥</span>
+        <input data-goal style="${goalStyle}" value="${r.goal}" placeholder="0" title="Edit goal" />
+      </div>
+    </td>
+    ${cells}
+    <td>
+      <button data-del style="width:24px;height:24px;border-radius:6px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);color:#ef4444;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;">✕</button>
+    </td>`;
+
+  /* ---- event listeners (no inline onclick, no stale closures) ---- */
+  // owner select
+  tr.querySelector('select').addEventListener('change', function() {
+    arr[i].owner = this.value; markUnsaved();
+  });
+  // metric name
+  tr.querySelector('.metric-name-input').addEventListener('input', function() {
+    arr[i].metric = this.value; markUnsaved();
+  });
+  // goal
+  tr.querySelector('[data-goal]').addEventListener('input', function() {
+    arr[i].goal = this.value;
+    recolorRow(tr, arr[i]);
+    buildYtdBar();
+    markUnsaved();
+  });
+  // value cells
+  tr.querySelectorAll('[data-col]').forEach(inp => {
+    inp.addEventListener('input', function() {
+      const col = parseInt(this.dataset.col);
+      arr[i].vals[col] = this.value;
+      recolorCell(this, arr[i].goal);
+      buildYtdBar();
+      markUnsaved();
+    });
+  });
+  // delete
+  tr.querySelector('[data-del]').addEventListener('click', function() {
+    arr.splice(i, 1);
+    if(tbodyId === 'metrics-tbody') renderWeeklyMetrics();
+    else renderMonthlyMetrics();
+  });
+
+  return tr;
+}
+
+function recolorCell(inp, goal) {
+  const v = parseFloat(inp.value), g = parseFloat(goal);
+  inp.style.background = '';
+  inp.style.color = '';
+  if(inp.value !== '' && !isNaN(v) && !isNaN(g)) {
+    if(v >= g) { inp.style.background = 'rgba(34,197,94,0.15)'; inp.style.color = '#16a34a'; }
+    else        { inp.style.background = 'rgba(239,68,68,0.12)'; inp.style.color = '#b91c1c'; }
+  }
+}
+
+function recolorRow(tr, row) {
+  tr.querySelectorAll('[data-col]').forEach(inp => recolorCell(inp, row.goal));
+}
+
+function renderWeeklyMetrics() {
+  const tbody = document.getElementById('metrics-tbody');
+  tbody.innerHTML = '';
+  weeklyMetrics.forEach((r, i) => tbody.appendChild(buildMetricRow(weeklyMetrics, i, 'metrics-tbody')));
+  buildYtdBar();
+}
+
+function renderMonthlyMetrics() {
+  const tbody = document.getElementById('monthly-tbody');
+  tbody.innerHTML = '';
+  monthlyMetrics.forEach((r, i) => tbody.appendChild(buildMetricRow(monthlyMetrics, i, 'monthly-tbody')));
+}
+
+function addWeeklyMetric() {
+  weeklyMetrics.push({owner: teamMembers[0]?.name || 'Nate', metric:'New Metric', goal:'0', vals:['','','','','']});
+  renderWeeklyMetrics();
+  // scroll new row into view
+  const tbody = document.getElementById('metrics-tbody');
+  tbody.lastElementChild?.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function addMonthlyMetric() {
+  monthlyMetrics.push({owner: teamMembers[0]?.name || 'Nate', metric:'New Metric', goal:'0', vals:['','','','','']});
+  renderMonthlyMetrics();
+  const tbody = document.getElementById('monthly-tbody');
+  tbody.lastElementChild?.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function switchMetricTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('metrics-weekly-view').style.display = tab==='weekly' ? '' : 'none';
+  document.getElementById('metrics-monthly-view').style.display = tab==='monthly' ? '' : 'none';
+}
+
+/* ---- YTD / Summary bar — fully editable ---- */
+function buildYtdBar() {
+  const bar = document.getElementById('ytd-bar');
+  if(!bar) return;
+
+  // Count on-target this week (vals[0])
+  let onW=0, totalW=0;
+  weeklyMetrics.forEach(r => {
+    if(r.vals[0] !== '') {
+      totalW++;
+      if(parseFloat(r.vals[0]) >= parseFloat(r.goal)) onW++;
+    }
+  });
+
+  // Count on-target monthly (vals[0] = current month)
+  let onM=0, totalM=0;
+  monthlyMetrics.forEach(r => {
+    if(r.vals[0] !== '') {
+      totalM++;
+      if(parseFloat(r.vals[0]) >= parseFloat(r.goal)) onM++;
+    }
+  });
+
+  // Show up to 4 weekly stats + summary tiles
+  const tiles = [];
+
+  weeklyMetrics.slice(0,4).forEach(r => {
+    const v = r.vals[0] !== '' ? r.vals[0] : '—';
+    const n = parseFloat(r.vals[0]), g = parseFloat(r.goal);
+    const hit = !isNaN(n) && !isNaN(g) && n >= g;
+    const miss = !isNaN(n) && !isNaN(g) && n < g;
+    const indicator = hit ? '🟢' : miss ? '🔴' : '⚪';
+    const label = r.metric.replace(/FY\d+\s+Q\d+\s+/i,'').replace(/FY\d+\s+/i,'');
+    tiles.push(`
+      <div class="ytd-stat" style="cursor:default;">
+        <div class="ytd-label">${label.substring(0,20)}</div>
+        <div class="ytd-val" style="font-size:18px;">${indicator} ${v}</div>
+        <div class="ytd-sub">Goal: ≥${r.goal} · ${r.owner}</div>
+      </div>`);
+  });
+
+  // Summary tiles
+  tiles.push(`
+    <div class="ytd-stat" style="background:rgba(61,90,241,0.08);border-color:rgba(61,90,241,0.20);">
+      <div class="ytd-label">Weekly On Target</div>
+      <div class="ytd-val" style="color:${onW===totalW&&totalW>0?'#16a34a':onW>0?'#b45309':'var(--text-primary)'};">${onW}/${totalW}</div>
+      <div class="ytd-sub">Metrics hitting goal</div>
+    </div>`);
+
+  tiles.push(`
+    <div class="ytd-stat" style="background:rgba(61,90,241,0.08);border-color:rgba(61,90,241,0.20);">
+      <div class="ytd-label">Monthly On Target</div>
+      <div class="ytd-val" style="color:${onM===totalM&&totalM>0?'#16a34a':onM>0?'#b45309':'var(--text-primary)'};">${onM}/${totalM}</div>
+      <div class="ytd-sub">Metrics hitting goal</div>
+    </div>`);
+
+  bar.innerHTML = tiles.join('');
+}
+
+// ===================== ROCKS =====================
+const rocksData = {}; // starts blank — populated by user or restored from save
+
+function initRocks() {
+  const container = document.getElementById('rocks-container');
+  container.innerHTML = teamMembers.map(m=>`
+    <div class="glass-card" style="margin-bottom:16px;">
+      <div class="section-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="background:${m.color};">${m.initials}</div>
+          <span class="section-title">${m.name}</span>
+          <span style="font-size:12px;color:var(--text-muted);">${m.role}</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="addRock('${m.name}')">+ Add Rock</button>
+      </div>
+      <div id="rocks-${m.name}">
+        ${(rocksData[m.name]||[]).map((r,ri)=>buildRockHTML(m.name,r,ri)).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildRockHTML(memberName, rock, ri) {
+  const uid = `${memberName.replace(/\s/g,'_')}_${ri}`;
+  const pillsHTML = rock.milestones.map((ms,mi)=>{
+    const cls = ms.late ? 'pill-late' : ms.done ? 'pill-done' : 'pill-pending';
+    return `<div class="rock-pill ${cls}" title="${ms.label}" onclick="toggleMilestoneCheck('${uid}',${mi})"></div>`;
+  }).join('');
+  const msHTML = rock.milestones.map((ms,mi)=>{
+    const today = new Date().toISOString().split('T')[0];
+    const isLate = ms.date && ms.date < today && !ms.done;
+    const dateCls = isLate ? 'overdue' : '';
+    const cbCls = isLate ? 'ms-late' : ms.done ? 'ms-done' : 'ms-pending';
+    const cbIcon = isLate ? '!' : ms.done ? '✓' : '';
+    return `
+      <div class="milestone-row" id="msrow-${uid}-${mi}">
+        <div class="milestone-checkbox ${cbCls}" id="mscb-${uid}-${mi}" onclick="toggleMilestoneCheck('${uid}',${mi})">${cbIcon}</div>
+        <input class="milestone-text-input" value="${ms.label}" placeholder="Milestone description..." />
+        <input class="milestone-date-input ${dateCls}" type="date" value="${ms.date||''}" onchange="updateMilestoneDate('${uid}',${mi},this)" />
+        <button class="del-btn" onclick="deleteMilestone('${uid}',${mi})">✕</button>
+      </div>`;
+  }).join('');
+  return `
+    <div class="rock-block" id="rock-${uid}">
+      <div class="rock-main-row" onclick="toggleRockExpand('${uid}')">
+        <div class="rock-icon">📋</div>
+        <div class="rock-title-row">
+          <input class="rock-name-input" value="${rock.title}" placeholder="Rock title..." onclick="event.stopPropagation()" />
+        </div>
+        <button class="rock-status-btn ${rock.status==='on'?'rock-on':'rock-off'}" onclick="event.stopPropagation();toggleRockStatus('${uid}',this)">
+          ${rock.status==='on'?'✓ On Track':'✕ Off Track'}
+        </button>
+        <button class="del-btn" onclick="event.stopPropagation();document.getElementById('rock-${uid}').remove()" style="margin-right:2px;">✕</button>
+        <div class="rock-chevron" id="chev-${uid}">▼</div>
+      </div>
+      <div class="rock-pills-row" id="pills-${uid}">
+        ${pillsHTML || '<span style="font-size:11px;color:var(--text-muted);">No milestones yet</span>'}
+      </div>
+      <div class="rock-milestones" id="ms-${uid}">
+        ${msHTML}
+        <div class="add-milestone-row">
+          <input class="add-milestone-input" id="ms-input-${uid}" placeholder="+ Create Milestone — type and press Enter" onkeydown="if(event.key==='Enter')addMilestone('${uid}','${memberName}',${ri})" />
+          <span style="font-size:11px;color:var(--text-muted);">↵ Enter</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleRockExpand(uid) {
+  const ms = document.getElementById('ms-'+uid);
+  const chev = document.getElementById('chev-'+uid);
+  const open = ms.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function toggleRockStatus(uid, btn) {
+  if(btn.classList.contains('rock-on')){
+    btn.classList.replace('rock-on','rock-off'); btn.textContent='✕ Off Track';
+  } else {
+    btn.classList.replace('rock-off','rock-on'); btn.textContent='✓ On Track';
+  }
+}
+
+function addMilestone(uid, memberName, ri) {
+  const input = document.getElementById('ms-input-'+uid);
+  const label = input.value.trim(); if(!label) return;
+  const ms = rocksData[memberName]?.[ri]?.milestones;
+  if(ms) ms.push({label, done:false, date:'', late:false});
+  // rebuild just this rock
+  const rockEl = document.getElementById('rock-'+uid);
+  const parent = rockEl.parentElement;
+  const newEl = document.createElement('div');
+  const memberRock = (rocksData[memberName]||[])[ri] || {title:'',status:'on',milestones:[]};
+  newEl.innerHTML = buildRockHTML(memberName, memberRock, ri);
+  parent.replaceChild(newEl.firstElementChild, rockEl);
+  // reopen
+  toggleRockExpand(uid);
+}
+
+function toggleMilestoneCheck(uid, mi) {
+  const cb = document.getElementById('mscb-'+uid+'-'+mi);
+  if(!cb) return;
+  const wasDone = cb.classList.contains('ms-done');
+  cb.classList.remove('ms-done','ms-late','ms-pending');
+  cb.textContent = wasDone ? '' : '✓';
+  cb.classList.add(wasDone ? 'ms-pending' : 'ms-done');
+  // update pill
+  const pills = document.getElementById('pills-'+uid);
+  if(pills) { const pill = pills.querySelectorAll('.rock-pill')[mi]; if(pill){ pill.classList.remove('pill-done','pill-late','pill-pending'); pill.classList.add(wasDone?'pill-pending':'pill-done'); }}
+}
+
+function deleteMilestone(uid, mi) {
+  const row = document.getElementById('msrow-'+uid+'-'+mi);
+  if(row) row.remove();
+}
+
+function updateMilestoneDate(uid, mi, inp) {
+  const today = new Date().toISOString().split('T')[0];
+  inp.classList.toggle('overdue', inp.value && inp.value < today);
+}
+
+function addRock(memberName) {
+  const container = document.getElementById('rocks-'+memberName);
+  const ri = container.children.length;
+  if(!rocksData[memberName]) rocksData[memberName]=[];
+  const newRock = {title:'',status:'on',milestones:[]};
+  rocksData[memberName].push(newRock);
+  const div = document.createElement('div');
+  div.innerHTML = buildRockHTML(memberName, newRock, ri);
+  container.appendChild(div.firstElementChild);
+}
+
+// ===================== PRIORITIES =====================
+function initPriorities() {
+  document.getElementById('priorities-container').innerHTML = teamMembers.map(m=>`
+    <div class="glass-card" style="margin-bottom:16px;">
+      <div class="section-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="avatar" style="background:${m.color};">${m.initials}</div>
+          <span class="section-title">${m.name}</span>
+          <span style="font-size:12px;color:var(--text-muted);">${m.role}</span>
+        </div>
+      </div>
+      <div id="priorities-${m.name}">
+        ${[1,2,3].map(n=>`
+          <div class="priority-item">
+            <div class="priority-num">${n}</div>
+            <div style="flex:1;">
+              <input class="priority-title-input" placeholder="Priority #${n}..." />
+              <textarea class="priority-notes-input" placeholder="Notes or context..." rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+            </div>
+            <button class="del-btn" onclick="this.parentElement.remove()">✕</button>
+          </div>`).join('')}
+      </div>
+      <button class="add-btn" onclick="addPriority('${m.name}')">+ Add Priority</button>
+    </div>
+  `).join('');
+}
+function addPriority(name) {
+  const list=document.getElementById('priorities-'+name);
+  const n=list.children.length+1;
+  const div=document.createElement('div');
+  div.className='priority-item';
+  div.innerHTML=`<div class="priority-num">${n}</div><div style="flex:1;"><input class="priority-title-input" placeholder="Priority #${n}..." /><textarea class="priority-notes-input" placeholder="Notes..." rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea></div><button class="del-btn" onclick="this.parentElement.remove()">✕</button>`;
+  list.appendChild(div);
+}
+
+// ===================== ISSUES =====================
+function initIssues() {
+  document.getElementById('issues-container').innerHTML='';
+  addIssue(true);
+}
+function addIssue(demo=false) {
+  const container=document.getElementById('issues-container');
+  const div=document.createElement('div'); div.className='issue-card';
+  const ownerOpts=`<option value="">— Assign owner —</option>${teamMembers.map(m=>`<option>${m.name} (${m.role})</option>`).join('')}`;
+  div.innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+      <input class="issue-title-input" placeholder="Issue or topic title..." ${demo?'value="IMC x OneMetric ABM Outreach"':''} style="flex:1;" />
+      <button class="del-btn" onclick="this.closest('.issue-card').remove()">✕</button>
+    </div>
+    <div class="issue-meta">
+      <div><label class="form-label">Assigned To (SPOC)</label><select class="form-select">${ownerOpts}</select></div>
+      <div><label class="form-label">Status</label><select class="form-select"><option>🟡 In Progress</option><option>🔴 Blocked</option><option>🟢 Solved</option><option>⚪ Pending</option></select></div>
+      <div><label class="form-label">Due Date</label><input class="form-input" type="date" ${demo?'value="2026-03-31"':''} /></div>
+      <div><label class="form-label">Key Dependencies</label><input class="form-input" placeholder="Who/what is needed..." /></div>
+    </div>
+    <div style="margin-bottom:9px;"><label class="form-label">Remarks / Notes</label><textarea class="form-textarea" placeholder="Context, discussion notes..." style="min-height:55px;">${demo?'Discuss partnership terms and outreach strategy with OneMetric.':''}</textarea></div>
+    <div><label class="form-label">Reference URL / File</label><div style="display:flex;gap:8px;"><input class="form-input" placeholder="Paste URL or file link..." style="flex:1;" /><button class="btn btn-ghost btn-sm" onclick="const i=this.previousElementSibling;if(i.value)window.open(i.value,'_blank')">Open ↗</button></div></div>`;
+  container.appendChild(div);
+}
+
+// ===================== CORE VALUES =====================
+const coreValues = [
+  { icon:'⭐', title:'Deliver "WOW" Customer Moments', desc:'Dedicated, reliable, accountable, going above and beyond, passionate, results oriented, attention to detail.', actions:'Anticipates potential issues; Does things right the first time; Gets the job done regardless of obstacles.', featured:true },
+  { icon:'🙋', title:'Proactively Communicate and Ask Questions', desc:'Assertive, confidence, courage, persistence, challenges old practices.', actions:'Asking and providing feedback; Asking questions to clarify.' },
+  { icon:'⚙️', title:'Relentless Pursuit to Improve Things', desc:'Creative, resourceful, innovative, initiative, grit, solutions oriented.', actions:'Implement process improvement; Providing several corrective solutions.' },
+  { icon:'🌱', title:'Seek Self Awareness for Continuous Growth', desc:'Curious, inquisitive, growth mindset, openness to feedback, hunger for learning.', actions:'Looking for ways to upskill through training; Applying what was learned.' },
+];
+
+function initCoreValues() {
+  const grid = document.getElementById('core-values-grid');
+  grid.innerHTML = coreValues.map((cv,ci)=>`
+    <div class="value-card${cv.featured?' featured':''}">
+      <div class="value-icon">${cv.icon}</div>
+      <div class="value-name">${cv.title}</div>
+      <div class="value-desc" style="margin-bottom:8px;">${cv.desc}</div>
+      <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-bottom:5px;letter-spacing:0.5px;">ACTIONS</div>
+      <div class="value-desc" style="margin-bottom:12px;">${cv.actions}</div>
+      <div style="height:1px;background:rgba(180,185,210,0.35);margin-bottom:12px;"></div>
+      <label class="form-label">Who lived this value this week?</label>
+      <div class="member-multi-select" id="cv-select-${ci}">
+        <div class="member-chips" id="cv-chips-${ci}">
+          <span class="chips-placeholder" id="cv-placeholder-${ci}">Click to select members…</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;padding:6px 0;" id="cv-options-${ci}">
+          ${teamMembers.map((m,mi)=>`
+            <div class="member-chip unselected" id="cv-opt-${ci}-${mi}" style="border-color:${m.color}33;" onclick="toggleCVMember(${ci},${mi})" data-name="${m.name}" data-color="${m.color}">
+              ${m.name}
+            </div>`).join('')}
+        </div>
+      </div>
+      <textarea class="form-textarea" style="margin-top:8px;" placeholder="Describe the moment or behavior observed this week..."></textarea>
+    </div>
+  `).join('');
+}
+
+function toggleCVMember(ci, mi) {
+  const opt = document.getElementById(`cv-opt-${ci}-${mi}`);
+  const chips = document.getElementById(`cv-chips-${ci}`);
+  const placeholder = document.getElementById(`cv-placeholder-${ci}`);
+  const isSelected = opt.classList.contains('selected');
+
+  if(isSelected) {
+    opt.classList.replace('selected','unselected');
+    opt.style.background=''; opt.style.color='';
+    // remove chip
+    const chip = chips.querySelector(`[data-member-idx="${mi}"]`);
+    if(chip) chip.remove();
+  } else {
+    const color = opt.dataset.color;
+    opt.classList.replace('unselected','selected');
+    opt.style.background = color; opt.style.color='#fff';
+    // add chip to chips bar
+    const chip = document.createElement('div');
+    chip.className='member-chip selected'; chip.style.background=color; chip.style.color='#fff';
+    chip.dataset.memberIdx = mi;
+    chip.innerHTML = `${opt.dataset.name} <span class="chip-x" onclick="event.stopPropagation();toggleCVMember(${ci},${mi})">✕</span>`;
+    chips.appendChild(chip);
+  }
+
+  // show/hide placeholder
+  const hasSelected = chips.querySelectorAll('.member-chip.selected').length > 0;
+  placeholder.style.display = hasSelected ? 'none' : '';
+}
+
+// ===================== RATINGS =====================
+function initRatings() {
+  document.getElementById('ratings-grid').innerHTML = teamMembers.map(m=>`
+    <div class="rating-card glass-card-mid">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div class="avatar" style="background:${m.color};">${m.initials}</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--text-primary);">${m.name}</div><div style="font-size:11px;color:var(--text-muted);">${m.role}</div></div>
+      </div>
+      <div class="rating-buttons" id="rating-${m.name}">
+        ${Array.from({length:10},(_,i)=>`<button class="rating-btn${i>=7?' high':''}" onclick="selectRating('${m.name}',${i+1},this)">${i+1}</button>`).join('')}
+      </div>
+      <div style="margin-top:9px;font-size:12px;font-weight:700;color:var(--text-muted);text-align:center;" id="rating-val-${m.name}">—</div>
+    </div>
+  `).join('');
+}
+function selectRating(name,val,btn) {
+  document.getElementById('rating-'+name).querySelectorAll('.rating-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('rating-val-'+name).textContent = val<8?`${val} — Add to Issues!`:`${val} ⭐`;
+}
+
+// ===================== AGENDA =====================
+const agendaItems=[
+  {name:'Highlights Reel',time:5},{name:'Headlines',time:5},{name:'Metrics',time:5},
+  {name:'Rocks Update',time:5},{name:'Top 3 Priorities',time:5},{name:'Topics & Issues',time:60},
+  {name:'To-dos',time:2},{name:'Living Core Values',time:5},{name:'Wrap-up',time:5},
+];
+function initAgenda(){ renderAgenda(); }
+function renderAgenda(){
+  document.getElementById('agenda-list').innerHTML=agendaItems.map((item,i)=>`
+    <div class="agenda-item">
+      <div class="agenda-num">${i+1}</div>
+      <input class="agenda-item-name-input" value="${item.name}" onchange="agendaItems[${i}].name=this.value" />
+      <div style="display:flex;align-items:center;gap:4px;">
+        <input class="agenda-time-input" value="${item.time}" type="number" min="1" max="180" onchange="agendaItems[${i}].time=parseInt(this.value)||0;updateAgendaTotal()" />
+        <span style="font-size:11px;color:var(--text-muted);">min</span>
+      </div>
+      <button class="del-btn" onclick="agendaItems.splice(${i},1);renderAgenda()">✕</button>
+    </div>`).join('');
+  updateAgendaTotal();
+}
+function addAgendaItem(){ agendaItems.push({name:'New Item',time:5}); renderAgenda(); }
+function updateAgendaTotal(){
+  document.getElementById('agenda-total').textContent=agendaItems.reduce((s,a)=>s+(parseInt(a.time)||0),0)+'m';
+  // Refresh nav stat labels to reflect new allocated times
+  sectionPages.forEach(p => {
+    const el = document.getElementById('navstat-' + p);
+    if(!el) return;
+    const spent = (sectionLog[p] || 0) + (sectionTimers[p]?.secs || 0);
+    if(spent === 0) {
+      const allocMin = Math.round(getAllocatedSecs(p)/60);
+      el.textContent = `${allocMin}m`;
+      el.className = 'nav-time-status nav-time-idle';
+    }
+  });
+}
+
+function addWrapupTodo(){
+  const list=document.getElementById('wrapup-todos');
+  if(list.querySelector('p')) list.innerHTML='';
+  const d=document.createElement('div');
+  d.style.cssText='display:flex;gap:8px;margin-bottom:8px;align-items:center;';
+  d.innerHTML=`<input class="form-input" placeholder="To-do item..." style="flex:1;" /><input class="form-input" type="date" style="width:130px;" /><select class="form-select" style="width:110px;">${teamMembers.map(m=>`<option>${m.name}</option>`).join('')}</select><button class="del-btn" onclick="this.parentElement.remove()">✕</button>`;
+  list.appendChild(d);
+}
+
+function finalizeMeeting(){
+  stopSectionTimer(currentSection);
+  saveToStorage();
+  openMOM();
+}
+
+// ===================== MOM =====================
+function openMOM() {
+  stopSectionTimer(currentSection);
+
+  // Fill header
+  document.getElementById('mom-brand').textContent = document.getElementById('brand-name').textContent;
+  document.getElementById('mom-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('mom-duration').textContent = fmtSecs(meetingSecs);
+  const presentList = teamMembers.filter(m=>attendance[m.name]).map(m=>m.name).join(', ') || 'Not recorded';
+  document.getElementById('mom-attendees').textContent = presentList;
+
+  document.getElementById('mom-body').innerHTML = buildMOMBody();
+  document.getElementById('mom-overlay').classList.add('open');
+}
+
+function closeMOM() {
+  document.getElementById('mom-overlay').classList.remove('open');
+}
+
+function buildMOMBody() {
+  const sections = [];
+
+  // 1. HIGHLIGHTS REEL
+  const whatsNewItems = [];
+  document.querySelectorAll('#whats-new-list > div').forEach(row => {
+    const sel = row.querySelector('select'); const inp = row.querySelector('input');
+    if(inp && inp.value) whatsNewItems.push({ member: sel?.value || '—', text: inp.value });
+  });
+  const l10tip = document.getElementById('l10-tip')?.value || '';
+  const presentNames = teamMembers.filter(m=>attendance[m.name]).map(m=>`${m.name} (${m.role})`);
+  const absentNames = teamMembers.filter(m=>!attendance[m.name]).map(m=>m.name);
+
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">1. Highlights Reel <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.attendance)}</span></div>
+      <div class="mom-sub-label">Attendees</div>
+      ${presentNames.map(n=>`<div class="mom-item highlight">✓ ${n}</div>`).join('')}
+      ${absentNames.length ? `<div class="mom-sub-label">Absent</div>${absentNames.map(n=>`<div class="mom-item" style="color:#b91c1c;">✗ ${n}</div>`).join('')}` : ''}
+      ${whatsNewItems.length ? `<div class="mom-sub-label">What's New</div>${whatsNewItems.map(x=>`<div class="mom-item"><strong>${x.member}:</strong> ${x.text}</div>`).join('')}` : ''}
+      ${l10tip ? `<div class="mom-sub-label">L10 Tip of the Week</div><div class="mom-item" style="font-style:italic;color:#5a5e72;">"${l10tip}"</div>` : ''}
+    </div>`);
+
+  // 2. HEADLINES
+  const hlsByType = { win: [], concern: [], segue: [] };
+  headlines.forEach(h => hlsByType[h.type]?.push(h));
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">2. Headlines <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.headlines)}</span></div>
+      ${hlsByType.win.length ? `<div class="mom-sub-label">🏆 Wins</div>${hlsByType.win.map(h=>`<div class="mom-item highlight"><strong>${h.member}:</strong> ${h.text}</div>`).join('')}` : ''}
+      ${hlsByType.concern.length ? `<div class="mom-sub-label">⚠️ Concerns</div>${hlsByType.concern.map(h=>`<div class="mom-item concern"><strong>${h.member}:</strong> ${h.text}</div>`).join('')}` : ''}
+      ${hlsByType.segue.length ? `<div class="mom-sub-label">🔀 Segues</div>${hlsByType.segue.map(h=>`<div class="mom-item"><strong>${h.member}:</strong> ${h.text}</div>`).join('')}` : ''}
+      ${!headlines.length ? '<div style="color:#9196aa;font-size:13px;">No headlines recorded.</div>' : ''}
+    </div>`);
+
+  // 3. METRICS
+  const weeklyRows = weeklyMetrics.map(r => {
+    const latest = r.vals[0] !== '' ? r.vals[0] : '—';
+    const hit = parseFloat(r.vals[0]) >= parseFloat(r.goal);
+    const statusIcon = r.vals[0] !== '' ? (hit ? '🟢' : '🔴') : '⚪';
+    return `<div class="mom-item">${statusIcon} <strong>${r.owner}</strong> — ${r.metric}: <strong>${latest}</strong> (Goal: ≥${r.goal})</div>`;
+  }).join('');
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">3. Metrics & Scorecard <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.metrics)}</span></div>
+      <div class="mom-sub-label">Weekly Scorecard — This Week's Numbers</div>
+      ${weeklyRows || '<div style="color:#9196aa;font-size:13px;">No metrics recorded.</div>'}
+    </div>`);
+
+  // 4. ROCKS
+  let rocksHTML = '<div class="mom-sub-label">Status per member</div>';
+  document.querySelectorAll('#rocks-container .glass-card').forEach(card => {
+    const memberEl = card.querySelector('.section-title');
+    const memberName = memberEl?.textContent?.trim() || '?';
+    const rocks = card.querySelectorAll('.rock-block');
+    rocks.forEach(rb => {
+      const titleInput = rb.querySelector('.rock-name-input');
+      const statusBtn = rb.querySelector('.rock-status-btn');
+      const isOn = statusBtn?.classList.contains('rock-on');
+      const title = titleInput?.value || 'Untitled Rock';
+      const icon = isOn ? '✓ On Track' : '✕ Off Track';
+      const color = isOn ? 'color:#16a34a' : 'color:#b91c1c';
+      rocksHTML += `<div class="mom-item"><strong>${memberName}:</strong> ${title} — <span style="font-weight:700;${color}">${icon}</span></div>`;
+      const milestoneRows = rb.querySelectorAll('.milestone-row');
+      milestoneRows.forEach(ms => {
+        const cb = ms.querySelector('.milestone-checkbox');
+        const txt = ms.querySelector('.milestone-text-input')?.value;
+        const dt = ms.querySelector('.milestone-date-input')?.value;
+        if(!txt) return;
+        const done = cb?.classList.contains('ms-done');
+        const late = cb?.classList.contains('ms-late');
+        const st = done ? '✅' : late ? '⚠️' : '☐';
+        rocksHTML += `<div class="mom-item" style="padding-left:28px;font-size:12px;">${st} ${txt}${dt?' · Due '+dt:''}</div>`;
+      });
+    });
+  });
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">4. Rocks Update <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.rocks)}</span></div>
+      ${rocksHTML}
+    </div>`);
+
+  // 5. PRIORITIES
+  let priHTML = '';
+  document.querySelectorAll('#priorities-container .glass-card').forEach(card => {
+    const memberName = card.querySelector('.section-title')?.textContent?.trim();
+    const items = card.querySelectorAll('.priority-item');
+    if(!items.length) return;
+    priHTML += `<div class="mom-sub-label">${memberName}</div>`;
+    items.forEach((item, n) => {
+      const title = item.querySelector('.priority-title-input')?.value;
+      const notes = item.querySelector('.priority-notes-input')?.value;
+      if(title) priHTML += `<div class="mom-item"><strong>#${n+1}:</strong> ${title}${notes?` <span style="color:#9196aa;font-size:12px;">— ${notes}</span>`:''}</div>`;
+    });
+  });
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">5. Top 3 Priorities <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.priorities)}</span></div>
+      ${priHTML || '<div style="color:#9196aa;font-size:13px;">No priorities recorded.</div>'}
+    </div>`);
+
+  // 6. TOPICS & ISSUES
+  let issuesHTML = '';
+  document.querySelectorAll('#issues-container .issue-card').forEach((card, i) => {
+    const title = card.querySelector('.issue-title-input')?.value || `Issue ${i+1}`;
+    const spoc = card.querySelectorAll('select')[0]?.value;
+    const status = card.querySelectorAll('select')[1]?.value;
+    const due = card.querySelector('input[type="date"]')?.value;
+    const deps = card.querySelectorAll('input:not([type="date"])')[0]?.value;
+    const remarks = card.querySelector('.form-textarea')?.value;
+    const url = card.querySelectorAll('input:not([type="date"])')[1]?.value;
+    issuesHTML += `
+      <div class="mom-item action">
+        <strong>${title}</strong><br/>
+        ${spoc?`<span style="font-size:12px;color:#5a5e72;">SPOC: ${spoc}</span> · `:''}
+        ${status?`<span style="font-size:12px;">${status}</span>`:''}
+        ${due?` · <span style="font-size:12px;color:#5a5e72;">Due: ${due}</span>`:''}
+        ${deps?`<br/><span style="font-size:12px;color:#9196aa;">Dependencies: ${deps}</span>`:''}
+        ${remarks?`<br/><span style="font-size:12px;color:#3a3e52;">${remarks}</span>`:''}
+        ${url?`<br/><span style="font-size:12px;color:#3d5af1;">🔗 <a href="${url}" target="_blank">${url}</a></span>`:''}
+      </div>`;
+  });
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">6. Topics & Issues <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.issues)}</span></div>
+      ${issuesHTML || '<div style="color:#9196aa;font-size:13px;">No issues recorded.</div>'}
+    </div>`);
+
+  // 7. CORE VALUES
+  const cvTitles = ['Deliver "WOW" Customer Moments','Proactively Communicate and Ask Questions','Relentless Pursuit to Improve Things','Seek Self Awareness for Continuous Growth'];
+  let cvHTML = '';
+  document.querySelectorAll('#core-values-grid .value-card').forEach((card, ci) => {
+    const chips = card.querySelectorAll('.member-chip.selected');
+    const notes = card.querySelector('.form-textarea')?.value;
+    if(chips.length || notes) {
+      cvHTML += `<div class="mom-sub-label">${cvTitles[ci] || 'Core Value'}</div>`;
+      if(chips.length) cvHTML += `<div class="mom-item">Recognized: <strong>${Array.from(chips).map(c=>c.dataset?.name||c.textContent.replace('✕','').trim()).join(', ')}</strong></div>`;
+      if(notes) cvHTML += `<div class="mom-item" style="font-style:italic;color:#5a5e72;">${notes}</div>`;
+    }
+  });
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">7. Living Core Values <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.corevalues)}</span></div>
+      ${cvHTML || '<div style="color:#9196aa;font-size:13px;">No core values discussed.</div>'}
+    </div>`);
+
+  // 8. WRAP-UP
+  let ratingsHTML = '';
+  let ratingSum = 0, ratingCount = 0;
+  teamMembers.forEach(m => {
+    const sel = document.querySelector(`#rating-${m.name} .rating-btn.selected`);
+    if(sel) {
+      const val = parseInt(sel.textContent);
+      ratingSum += val; ratingCount++;
+      const rClass = val >= 8 ? 'mom-rating-high' : 'mom-rating-low';
+      const flag = val < 8 ? ' ⚠ Add to Issues' : '';
+      ratingsHTML += `<div class="mom-rating-row"><div class="mom-avatar" style="background:${m.color};">${m.initials}</div><span>${m.name}</span><span class="mom-rating-val ${rClass}">${val}/10</span><span style="font-size:11px;color:#b45309;">${flag}</span></div>`;
+    }
+  });
+  const avgRating = ratingCount ? (ratingSum/ratingCount).toFixed(1) : '—';
+
+  let todosHTML = '';
+  document.querySelectorAll('#wrapup-todos > div').forEach(row => {
+    const task = row.querySelector('input[type="text"], input:not([type="date"])')?.value;
+    const dt = row.querySelector('input[type="date"]')?.value;
+    const owner = row.querySelector('select')?.value;
+    if(task) todosHTML += `<div class="mom-item action">📌 ${task}${owner?' — <strong>'+owner+'</strong>':''}${dt?' · Due: '+dt:''}</div>`;
+  });
+
+  const feedback = document.querySelector('#page-wrapup .form-textarea')?.value;
+
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">8. Wrap-up <span class="mom-time-badge">⏱ ${fmtSecs(sectionLog.wrapup)}</span></div>
+      <div class="mom-sub-label">Meeting Ratings — Average: ${avgRating}/10</div>
+      ${ratingsHTML || '<div style="color:#9196aa;font-size:13px;">No ratings submitted.</div>'}
+      ${todosHTML ? `<div class="mom-sub-label" style="margin-top:14px;">To-dos</div>${todosHTML}` : ''}
+      ${feedback ? `<div class="mom-sub-label" style="margin-top:14px;">Feedback for Next Week</div><div class="mom-item" style="font-style:italic;">${feedback}</div>` : ''}
+    </div>`);
+
+  // AGENDA TIME SUMMARY
+  const agendaNames = {attendance:'Highlights Reel',headlines:'Headlines',metrics:'Metrics',rocks:'Rocks Update',priorities:'Top 3 Priorities',issues:'Topics & Issues',corevalues:'Living Core Values',wrapup:'Wrap-up'};
+  const timeRows = Object.entries(agendaNames).map(([key,label]) => {
+    const logged = sectionLog[key] || 0;
+    const declared = agendaItems.find(a=>a.name.toLowerCase().includes(label.toLowerCase().split(' ')[0]))?.time || '?';
+    const pct = declared !== '?' && logged ? Math.round(logged/60/parseInt(declared)*100) : null;
+    const bar = pct !== null ? `<span style="font-size:11px;color:${pct>120?'#b91c1c':pct<50?'#b45309':'#16a34a'};">${pct}% of allocated</span>` : '';
+    return `<div class="mom-item" style="display:flex;justify-content:space-between;align-items:center;gap:16px;"><span><strong>${label}</strong></span><span style="font-size:12px;color:#5a5e72;">${fmtSecs(logged)} of ${declared} min ${bar}</span></div>`;
+  }).join('');
+
+  sections.push(`
+    <div class="mom-section">
+      <div class="mom-section-title">Agenda Time Summary <span class="mom-time-badge">Total: ${fmtSecs(meetingSecs)}</span></div>
+      ${timeRows}
+    </div>`);
+
+  return sections.join('');
+}
+
+function sendMOMEmail() {
+  const email = document.getElementById('mom-email').value || 'nate@atticus.ph';
+  const brand = document.getElementById('brand-name').textContent;
+  const date = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const subject = encodeURIComponent(`[L10 MOM] ${brand} — ${date}`);
+
+  // Build plain text body
+  let body = `MINUTES OF THE MEETING\n${brand} — L10 Weekly Meeting\nDate: ${date}\nDuration: ${fmtSecs(meetingSecs)}\n\n`;
+
+  const present = teamMembers.filter(m=>attendance[m.name]).map(m=>`${m.name} (${m.role})`).join(', ');
+  body += `ATTENDEES: ${present}\n\n`;
+
+  body += `--- HIGHLIGHTS REEL ---\n`;
+  document.querySelectorAll('#whats-new-list > div').forEach(row => {
+    const sel = row.querySelector('select')?.value; const inp = row.querySelector('input')?.value;
+    if(inp) body += `• ${sel}: ${inp}\n`;
+  });
+
+  body += `\n--- HEADLINES ---\n`;
+  headlines.forEach(h => body += `• [${h.type.toUpperCase()}] ${h.member}: ${h.text}\n`);
+
+  body += `\n--- METRICS (This Week) ---\n`;
+  weeklyMetrics.forEach(r => body += `• ${r.owner} — ${r.metric}: ${r.vals[0]||'—'} (Goal: ≥${r.goal})\n`);
+
+  body += `\n--- ROCKS UPDATE ---\n`;
+  document.querySelectorAll('#rocks-container .rock-block').forEach(rb => {
+    const title = rb.querySelector('.rock-name-input')?.value;
+    const status = rb.querySelector('.rock-status-btn')?.classList.contains('rock-on') ? 'On Track' : 'Off Track';
+    if(title) body += `• ${title} — ${status}\n`;
+  });
+
+  body += `\n--- TOP 3 PRIORITIES ---\n`;
+  document.querySelectorAll('#priorities-container .glass-card').forEach(card => {
+    const member = card.querySelector('.section-title')?.textContent?.trim();
+    card.querySelectorAll('.priority-title-input').forEach((inp,n) => {
+      if(inp.value) body += `• ${member} #${n+1}: ${inp.value}\n`;
+    });
+  });
+
+  body += `\n--- TOPICS & ISSUES ---\n`;
+  document.querySelectorAll('#issues-container .issue-card').forEach(card => {
+    const title = card.querySelector('.issue-title-input')?.value;
+    const spoc = card.querySelectorAll('select')[0]?.value;
+    const status = card.querySelectorAll('select')[1]?.value;
+    const due = card.querySelector('input[type="date"]')?.value;
+    if(title) body += `• ${title} | ${spoc||'No SPOC'} | ${status||''} | Due: ${due||'TBD'}\n`;
+  });
+
+  body += `\n--- MEETING RATINGS ---\n`;
+  teamMembers.forEach(m => {
+    const sel = document.querySelector(`#rating-${m.name} .rating-btn.selected`);
+    if(sel) body += `• ${m.name}: ${sel.textContent}/10\n`;
+  });
+
+  body += `\n--- TO-DOS ---\n`;
+  document.querySelectorAll('#wrapup-todos > div').forEach(row => {
+    const task = row.querySelector('input:not([type="date"])')?.value;
+    const dt = row.querySelector('input[type="date"]')?.value;
+    const owner = row.querySelector('select')?.value;
+    if(task) body += `• ${task} — ${owner||'Unassigned'} | Due: ${dt||'TBD'}\n`;
+  });
+
+  body += `\n--- AGENDA TIME SUMMARY ---\n`;
+  const agendaNames2 = {attendance:'Highlights Reel',headlines:'Headlines',metrics:'Metrics',rocks:'Rocks Update',priorities:'Top 3 Priorities',issues:'Topics & Issues',corevalues:'Living Core Values',wrapup:'Wrap-up'};
+  Object.entries(agendaNames2).forEach(([key,label]) => {
+    const logged = sectionLog[key] || 0;
+    body += `• ${label}: ${fmtSecs(logged)}\n`;
+  });
+
+  body += `\nTotal Meeting Duration: ${fmtSecs(meetingSecs)}\n\n---\nSent via L10 Meeting OS`;
+
+  window.location.href = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(body)}`;
+}
+
+function downloadMOM() {
+  const brand = document.getElementById('brand-name').textContent;
+  const date = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const momContent = document.getElementById('mom-body').innerHTML;
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MOM — ${brand} ${date}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+body{font-family:'DM Sans',sans-serif;max-width:800px;margin:40px auto;padding:0 24px;color:#1a1c26;}
+.mom-header{background:linear-gradient(135deg,#1a1c26,#2d3461);color:#fff;padding:28px 32px;border-radius:16px;margin-bottom:28px;}
+.mom-header-title{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:4px;}
+.mom-header-sub{font-size:11px;opacity:0.5;letter-spacing:0.5px;}
+.mom-header-meta{display:flex;gap:20px;margin-top:16px;flex-wrap:wrap;font-size:12px;opacity:0.7;}
+.mom-header-meta strong{color:#fff;opacity:1;}
+.mom-section{margin-bottom:28px;}
+.mom-section-title{font-family:'DM Serif Display',serif;font-size:17px;border-bottom:2px solid #e8eaef;padding-bottom:8px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.mom-time-badge{font-size:10px;font-weight:700;background:#f0f2ff;color:#3d5af1;padding:3px 10px;border-radius:20px;font-family:'DM Sans',sans-serif;}
+.mom-item{font-size:13px;color:#3a3e52;line-height:1.6;margin-bottom:6px;padding-left:14px;position:relative;}
+.mom-item::before{content:'•';position:absolute;left:0;color:#3d5af1;}
+.mom-item.action{background:#f8f9ff;border-left:3px solid #3d5af1;padding:6px 10px;border-radius:0 6px 6px 0;margin-bottom:7px;}
+.mom-item.action::before{display:none;}
+.mom-sub-label{font-size:10.5px;font-weight:700;color:#9196aa;letter-spacing:0.8px;text-transform:uppercase;margin:10px 0 6px;}
+.mom-rating-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#3a3e52;margin-bottom:6px;}
+.mom-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.mom-rating-val{font-weight:700;padding:2px 10px;border-radius:20px;font-size:12px;}
+.mom-rating-high{background:rgba(34,197,94,0.12);color:#16a34a;}
+.mom-rating-low{background:rgba(239,68,68,0.10);color:#b91c1c;}
+.highlight{color:#16a34a!important;} .concern{color:#b45309!important;}
+</style>
+</head><body>
+<div class="mom-header">
+<div class="mom-header-title">Minutes of the Meeting</div>
+<div class="mom-header-sub">L10 WEEKLY MEETING — OFFICIAL RECORD</div>
+<div class="mom-header-meta">
+<div><strong>${brand}</strong></div>
+<div>Date: <strong>${date}</strong></div>
+<div>Duration: <strong>${fmtSecs(meetingSecs)}</strong></div>
+<div>Present: <strong>${teamMembers.filter(m=>attendance[m.name]).map(m=>m.name).join(', ')||'Not recorded'}</strong></div>
+</div></div>
+${momContent}
+</body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `MOM_${brand.replace(/\s/g,'_')}_${new Date().toISOString().split('T')[0]}.html`;
+  a.click();
+}
+</script>
+</body>
+</html>
